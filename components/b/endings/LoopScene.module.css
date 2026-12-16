@@ -1,0 +1,14 @@
+.scene{position:relative;width:100%;max-width:640px;height:220px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:18px;
+  border-radius:20px;background:var(--night);border:1px solid var(--night-line);color:#fff;font-family:var(--body)}
+.bar{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 10px;border-radius:999px;background:var(--night2);border:1px solid var(--night-line);min-width:0}
+.icon{flex-shrink:0;width:28px;height:28px;display:grid;place-items:center;color:var(--glow)}
+.url{flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:15px;color:rgba(255,255,255,.9)}
+.caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--glow);opacity:.8;animation:caret 1.4s ease-in-out infinite}
+.typing{animation:none;opacity:.9}
+@keyframes caret{0%,100%{opacity:.8}50%{opacity:.2}}
+.page{position:relative;display:grid;align-content:start;gap:10px;padding-top:6px}
+.progress{position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px;background:var(--glow);transform-origin:left;opacity:.7}
+.ghost{display:block;height:10px;width:80%;border-radius:6px;background:rgba(255,255,255,.06)}
+.count{margin:0;justify-self:end;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.forever{margin:0;align-self:center;justify-self:center;font-weight:900;font-size:20px;color:rgba(255,255,255,.8)}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
