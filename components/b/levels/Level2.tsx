@@ -2,7 +2,7 @@
 // Level 2 "Inbox" (DECODE). A small webmail. The real reset email sits in Spam, shifted 3 letters.
 // The decoder ring only shows the alphabet mapping for a chosen shift; it never decodes the message itself.
 // Opening the Spam reset email (e5) reports clue "l2-spam". The engine decides the win.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { L2_EMAILS, type Email } from "@/lib/game/puzzles";
 import type { LevelProps, SubmitResult } from "@/lib/game/types";
 import { Feedback } from "./Feedback";
@@ -45,6 +45,14 @@ export function Level2({ disabled, onSubmit, onClue }: LevelProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [word, setWord] = useState("");
   const [result, setResult] = useState<SubmitResult | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const reset = () => {
+    if (disabled) return;
+    const r = onSubmit(word);
+    setResult(r);
+    if (!r.ok) inputRef.current?.focus(); // wrong try: stay in the field, keep the typed word
+  };
 
   const list = L2_EMAILS.filter((e) => e.folder === folder);
   const open = L2_EMAILS.find((e) => e.id === openId) ?? null;
@@ -100,12 +108,12 @@ export function Level2({ disabled, onSubmit, onClue }: LevelProps) {
 
       <div className={s.tools}>
         <DecoderRing disabled={disabled} />
-        <form className={s.reset} onSubmit={(e) => { e.preventDefault(); if (!disabled) setResult(onSubmit(word)); }}>
+        <form className={s.reset} onSubmit={(e) => { e.preventDefault(); reset(); }}>
           <h3 className={s.cardTitle}>Reset password</h3>
           <p className={s.small}>Type the reset word from the security email.</p>
           <label className={s.field}>
             <span>Reset word</span>
-            <input value={word} onChange={(e) => setWord(e.target.value)} disabled={disabled} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+            <input ref={inputRef} value={word} onChange={(e) => setWord(e.target.value)} disabled={disabled} autoComplete="off" autoCapitalize="none" spellCheck={false} />
           </label>
           <button type="submit" className={s.go} disabled={disabled}>Reset</button>
           <Feedback result={result} />
