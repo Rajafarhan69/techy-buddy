@@ -1,0 +1,197 @@
+"use client";
+// The game shell (owner A): intro, fictional browser, clock, level lock, hints, fragments, Tabby, endings.
+// Every answer goes through lib/game/engine.ts, which also checks the clock.
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { GameState, LevelId, LevelProps } from "@/lib/game/types";
+import type { Mood3D } from "@/components/fx/Mascot3D";
+import { initialState, start, submit, tick, restart, remainingMs, takeHint, foundClue, isUnlocked, formatClock, ending, HINTS, GAME_MS } from "@/lib/game/engine";
+import { Level1, Level2 } from "./TempLevels";
+import { Level3 } from "./Level3";
+import { Tabby } from "./Tabby";
+import { BounceTitle } from "@/components/fx/BounceTitle";
+import { Marker } from "@/components/fx/Marker";
+import { Magnetic } from "@/components/fx/Magnetic";
+import { Reveal } from "@/components/fx/Reveal";
+import s from "./game.module.css";
+
+const TABS: { id: LevelId; icon: string; title: string; url: string }[] = [
+  { id: 1, icon: "⟲", title: "Restore session", url: "loop://restore" },
+  { id: 2, icon: "✉", title: "Inbox", url: "loop://mail" },
+  { id: 3, icon: "✕", title: "Leave this page?", url: "loop://exit" },
+];
+const STORY: Record<LevelId, string> = {
+  1: "Your session crashed. Put the tabs back the way you first opened them.",
+  2: "Fragment A is yours. Now the browser wants a password reset.",
+  3: "Two fragments, one door. Close this tab for good.",
+};
+const POKES = ["I have lived in this tab longer than I can remember.", "Every exit leads back here. Well, almost every exit.", "Purr. You can do this.", "Clues hide in ordinary browser things."];
+const CLUE_NAMES: Record<string, string> = { "l1-history": "Browser history", "l2-spam": "Spam folder email", "l3-details": "Dialog details" };
+
+export function Game() {
+  const [g, setG] = useState<GameState>(initialState);
+  const ref = useRef(g);
+  ref.current = g;
+  const [now, setNow] = useState(0); // set on Start; no Date.now() during prerender
+  const [flash, setFlash] = useState<{ mood: Mood3D; say: string } | null>(null);
+  const [toast, setToast] = useState("");
+  const [loops, setLoops] = useState(0);
+  const [run, setRun] = useState(0);
+  const pokeI = useRef(0);
+
+  // One clock for the whole game.
+  useEffect(() => {
+    if (g.status !== "playing") return;
+    const id = setInterval(() => { const t = Date.now(); setNow(t); setG((cur) => tick(cur, t)); }, 250);
+    return () => clearInterval(id);
+  }, [g.status]);
+
+  useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 2600); return () => clearTimeout(t); }, [flash]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 2400); return () => clearTimeout(t); }, [toast]);
+
+  const onStart = () => { const t = Date.now(); setNow(t); setLoops(0); setG((cur) => start(cur, t)); };
+  const onRestart = () => { setG(restart()); setLoops(0); setFlash(null); setRun((r) => r + 1); setNow(0); };
+
+  const onSubmit = useCallback((level: LevelId, answer: string) => {
+    const { state, result } = submit(ref.current, level, answer, Date.now());
+    ref.current = state;
+    setG(state);
+    setFlash(result.ok ? { mood: "wow", say: result.message } : { mood: "sad", say: "Not quite. Your fragments are safe. Try again." });
+    return result;
+  }, []);
+  const onClue = useCallback((id: string) => setG((cur) => foundClue(cur, id)), []);
+
+  const loop = (what: string) => { if (g.status !== "playing") return; setLoops((n) => n + 1); setToast(`${what}: every exit leads back to the same page.`); };
+
+  const left = remainingMs(g, now);
+  const playing = g.status === "playing";
+  const over = g.status === "timeout" || (playing && left <= 0);
+  const tabbyMood: Mood3D = flash?.mood ?? (g.status === "won" ? "happy" : g.status === "timeout" ? "sad" : g.hints[g.level] ? "thinking" : "idle");
+  const say = flash?.say ?? (g.status === "intro" ? "Meow, I'm Tabby. I live in this browser. Let's get you out." : g.status === "won" ? "You did it! The loop is broken." : g.status === "timeout" ? "The tab reloaded. Again. Want another go?" : STORY[g.level]);
+  const poke = () => { pokeI.current = (pokeI.current + 1) % POKES.length; setFlash({ mood: "happy", say: POKES[pokeI.current] }); };
+
+  // ---------- Intro ----------
+  if (g.status === "intro") {
+    return (
+      <main className={s.page}>
+        <section className={s.intro}>
+          <div className={s.introText}>
+            <p className={s.kicker}>BULCATHON 2026 · Escape the Internet</p>
+            <BounceTitle text="The Last Tab" className={s.introTitle} />
+            <p className={s.introLead}>The last tab will not close. Every back button, link and exit brings you <Marker kind="mark" color="rgba(94,230,176,.35)">back to the same page</Marker>. You have <b>five minutes</b> to break the loop.</p>
+            <ol className={s.rules}>
+              <li><b>Goal:</b> solve 3 linked browser puzzles. Levels 1 and 2 each give you a fragment. Level 3 needs both.</li>
+              <li><b>Clues</b> are hidden in ordinary browser things. The <b>Hint</b> button gives a nudge, never the answer.</li>
+              <li><b>Controls:</b> tap or click. On a keyboard use Tab, Enter and the arrow keys. Wrong answers cost nothing but time.</li>
+              <li>The clock starts only when you press Start and keeps running across all levels.</li>
+            </ol>
+            <Magnetic><button type="button" className={s.start} onClick={onStart} autoFocus>Start · 05:00</button></Magnetic>
+          </div>
+          <Tabby mood={tabbyMood} say={say} size={300} onPoke={poke} />
+        </section>
+      </main>
+    );
+  }
+
+  // ---------- Endings ----------
+  if (g.status === "won" || over) {
+    const won = g.status === "won";
+    const end = ending(g);
+    const used = Object.values(g.hints).filter(Boolean).length;
+    const wrong = g.wrong[1] + g.wrong[2] + g.wrong[3];
+    return (
+      <main className={s.page}>
+        <section className={`${s.end} ${won ? s.endWin : s.endLose}`} aria-live="assertive">
+          <div className={s.endText}>
+            <p className={s.kicker}>{won ? `Escaped with ${formatClock(left)} left` : "00:00 · Time is up"}</p>
+            <h1 className={s.endTitle}>{won ? end.title : "The tab reloads forever"}</h1>
+            {won ? (
+              <ol className={s.endSteps}>
+                {end.lines.map((l, i) => <Reveal key={l} delay={i * 0.15}><li>{l}</li></Reveal>)}
+                {loops > 0 && <Reveal delay={0.5}><li>You tried the fake exits {loops} {loops === 1 ? "time" : "times"} before finding the real one.</li></Reveal>}
+              </ol>
+            ) : (
+              <p className={s.endLead}>The clock hit 00:00 and every puzzle locked. You had {g.fragments.length} of 2 fragments{g.fragments.length ? ` (${g.fragments.map((f) => f.id).join(" + ")})` : ""}. Nothing you type now can open the exit.</p>
+            )}
+            <dl className={s.stats}>
+              <div><dt>Time used</dt><dd>{formatClock(GAME_MS - left)}</dd></div>
+              <div><dt>Wrong tries</dt><dd>{wrong}</dd></div>
+              <div><dt>Hints used</dt><dd>{used} of 3</dd></div>
+              <div><dt>Clues found</dt><dd>{g.clues.length} of 3</dd></div>
+            </dl>
+            <button type="button" className={s.start} onClick={onRestart} autoFocus>Restart · new 05:00</button>
+          </div>
+          <Tabby mood={tabbyMood} say={say} size={260} onPoke={poke} />
+        </section>
+      </main>
+    );
+  }
+
+  // ---------- Playing ----------
+  const level = g.level;
+  const props = (id: LevelId): LevelProps => ({ disabled: over, onSubmit: (a) => onSubmit(id, a), onClue });
+  const urgent = left <= 30_000 ? s.clockRed : left <= 60_000 ? s.clockAmber : "";
+  return (
+    <main className={s.page}>
+      <div className={s.browser}>
+        <div className={s.chrome}>
+        <div className={s.tabstrip} role="tablist" aria-label="Levels">
+          {TABS.map((t) => {
+            const open = isUnlocked(g, t.id), cur = t.id === level, done = g.solved[t.id];
+            return (
+              <button key={t.id} type="button" role="tab" aria-selected={cur} className={`${s.tab} ${cur ? s.tabOn : ""} ${!open ? s.tabLocked : ""}`}
+                onClick={() => { if (!open) setToast(`Locked: solve Level ${t.id - 1} first.`); else if (!cur) setToast(done ? `Level ${t.id} is already solved.` : ""); }}>
+                <span aria-hidden className={s.tabIcon}>{open ? t.icon : "🔒"}</span>
+                <span className={s.tabTitle}>{t.title}</span>
+                <span className={s.tabState}>{done ? "Solved" : open ? `Level ${t.id}` : "Locked"}</span>
+              </button>
+            );
+          })}
+          <button type="button" className={s.newTab} aria-label="New tab" onClick={() => loop("New tab")}>+</button>
+        </div>
+        <div className={s.toolbar}>
+          <div className={s.navBtns}>
+            <button type="button" aria-label="Back" onClick={() => loop("Back")}>←</button>
+            <button type="button" aria-label="Forward" onClick={() => loop("Forward")}>→</button>
+            <button type="button" aria-label="Reload" onClick={() => loop("Reload")}>↻</button>
+          </div>
+          <div className={s.address}><span aria-hidden>⌂</span> {TABS[level - 1].url}</div>
+          <div className={`${s.clock} ${urgent}`} role="timer" aria-label={`Time left ${formatClock(left)}`}>
+            <span aria-hidden>⏱</span> {formatClock(left)}{left <= 30_000 && <small> hurry</small>}
+          </div>
+        </div>
+        <div className={s.levelBar}>
+          <span className={s.levelNum}>Level {level} of 3</span>
+          <span className={s.levelStory}>{STORY[level]}</span>
+          <button type="button" className={s.hintBtn} disabled={g.hints[level]} onClick={() => setG((cur) => takeHint(cur, level))}>
+            {g.hints[level] ? "Hint shown" : "Hint"}
+          </button>
+        </div>
+        {g.hints[level] && <p className={s.hint} role="status"><b>Hint:</b> {HINTS[level]}</p>}
+        </div>
+        <div className={s.body}>
+          <div className={s.viewport} key={`${run}-${level}`}>
+            {level === 1 && <Level1 {...props(1)} />}
+            {level === 2 && <Level2 {...props(2)} />}
+            {level === 3 && <Level3 {...props(3)} />}
+          </div>
+          <aside className={s.side}>
+            <Tabby mood={tabbyMood} say={say} size={180} onPoke={poke} />
+            <h2 className={s.sideTitle}>Fragments {g.fragments.length}/2</h2>
+            <ul className={s.frags}>
+              {(["A", "B"] as const).map((id) => {
+                const f = g.fragments.find((x) => x.id === id);
+                return f ? (
+                  <li key={id} className={s.frag}><b>{f.title}</b><span className={s.fragVal}>{f.value}</span><small>{f.note}</small></li>
+                ) : (
+                  <li key={id} className={`${s.frag} ${s.fragEmpty}`}><b>Fragment {id}</b><small>Locked: solve Level {id === "A" ? 1 : 2}</small></li>
+                );
+              })}
+            </ul>
+            <p className={s.clues}>Clues found: {g.clues.length} of 3{g.clues.length > 0 && <> · {g.clues.map((c) => CLUE_NAMES[c] ?? c).join(", ")}</>}</p>
+          </aside>
+        </div>
+      </div>
+      {toast && <div className={s.toast} role="status">{toast}</div>}
+    </main>
+  );
+}

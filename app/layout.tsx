@@ -3,8 +3,8 @@ import "./globals.css";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "Techy Buddy",
-  description: "Techy Buddy web-dev hackathon entry.",
+  title: "The Last Tab · Escape the Internet",
+  description: "A 5-minute escape room inside a browser that will not let you leave. BULCATHON 2026, team Techy Buddy.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
