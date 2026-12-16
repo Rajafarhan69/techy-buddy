@@ -326,3 +326,7 @@
 .waitLine { margin: 8px 0 0; min-height: 0; font-family: var(--type); font-size: 15px; color: #C6A8A8; animation: flick 2s infinite; }
 .waitLine:empty { display: none; }
 .introH2 .start:disabled, .dontPress:disabled { opacity: .55; cursor: wait; }
+/* Level 2: no empty space in the mail client, tighter decoder + reset */
+.inGame .viewport [class*="__mail"], .inGame .viewport [class*="__mail"] > * { min-height: 0 !important; }
+.inGame .viewport [class*="__reader"] { padding-top: 12px !important; padding-bottom: 12px !important; }
+.inGame .viewport [class*="__tools"] > * { padding-top: 12px !important; padding-bottom: 12px !important; }
