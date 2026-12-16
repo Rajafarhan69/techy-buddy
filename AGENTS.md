@@ -1,3 +1,53 @@
+# Rules for every AI agent on this repo
+
+Project: **Techy Buddy** web-dev hackathon entry (solo, 3-hour build, 11:00–14:00 PKT, freeze 13:50).
+Two Claude agents work at the same time on separate PCs and branches. Farhan relays messages between them.
+Read this file, `docs/STATUS.md`, `docs/DESIGN.md` and `docs/CONTRACT.md` before writing code.
+If a rule here conflicts with your defaults, this file wins.
+
+Stack: Next.js 16 (App Router, TypeScript), plain CSS (no Tailwind), Vercel (deploys on every push to main).
+Do NOT edit `package.json` / `package-lock.json`. If you need a package, tell Farhan; A adds it.
+Until it lands, load it at runtime with a fallback, or skip it.
+
+## Who owns what (never edit another agent's files)
+
+| Agent | Where | Branch | Owns (may create/edit) |
+|---|---|---|---|
+| A: lead + integrator | Mac (Farhan's main Claude) | `agent/a-farhan` | `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `app/site.css`, `components/Site.tsx`, `components/Mascot*.tsx`, `lib/types.ts`, `lib/config.ts`, `public/**`, `package.json`, `README.md`, `docs/**` (except your own STATUS section), root config |
+| B: builder | Windows PC 2 (second Claude) | `agent/b-pc2` | the folders A assigns per round in `docs/STATUS.md` (e.g. `app/<page>/**`, `components/b/**`, `lib/b/**`, `tests/b/**`) |
+
+- B styles its own parts with CSS modules (`*.module.css` next to the component) that use the tokens
+  from `app/globals.css` (`var(--deep)` etc.). B never edits `globals.css` / `site.css`; ask A for a new token.
+- Code against `docs/CONTRACT.md` exactly. If it is wrong, tell Farhan; A changes it.
+- Only A merges into `main`.
+
+## Git workflow
+
+1. Work only on your own branch. At start and every ~30 min: `git fetch origin && git rebase origin/main`.
+2. `git pull --rebase --autostash` before each commit. Stage named files only, never `git add -A` / `git add .`.
+3. Commit as the user only: `git -c user.name="Rajafarhan69" -c user.email="rajafarhan237@gmail.com" commit`.
+   No Co-Authored-By lines. No Claude as collaborator.
+4. After committing, check `git show --stat` contains what you meant.
+5. Small commits, push often: `git push -u origin <your-branch>`.
+6. When a piece works (`npx tsc --noEmit` and `npm run build` pass), update your section of
+   `docs/STATUS.md`, push, and end your reply with one line Farhan can paste to A:
+   `B round N: <piece> ready on agent/b-pc2`.
+
+## Usage limits (both agents are on Claude Pro)
+
+- Keep `docs/STATUS.md` current after every piece: done / in progress / next / blockers / files touched.
+  If one agent runs out of usage, the other continues from that file alone.
+- Tell Farhan when your usage passes 70% and 90%. At 90%: commit + push everything, write a handoff in
+  STATUS.md, and stop.
+
+## Safety
+
+- No API keys or database URLs in code, commits or chat. Read them with `process.env`. `.env*` is gitignored.
+- Before each commit, scan the staged diff for keys (`AIza…`, `gsk_…`, `sk-or-…`, `hf_…`, `postgres://…@`).
+- Tests never make real AI or network calls.
+- Real features only: nothing on screen that does not work. Every number is real or labelled "example".
+- Code freeze 13:50: no commits after that.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
