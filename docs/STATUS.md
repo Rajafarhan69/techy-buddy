@@ -43,8 +43,13 @@ Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules 
   = final/static frame. Tried inside the game via a local-only Game.tsx import (not committed): win and timeout at
   700 and 375 px, no sideways scroll. Suggested spot: right under the end title. Reduced-motion path not tried in a browser.
 - Done: QA pass on the live site, keyboard at 1440 + phone emulation at 375 (list sent to A through Farhan).
-- In progress: —
-- Next: whatever A sends
+- Done: Round 4. QA re-check on live (5de8ec2): 5 of 6 fixed (focus after Start/solves, L3 dialog modal + Escape,
+  44px buttons, all tabs + "+" on phone, Go home/Log out count). Still open: at 375 the intro title "THE LAST TAB"
+  (64px) ends at 385px, last "B" clipped. Both endings play, no console errors.
+  `components/b/MonsterLine.tsx` ({ text }): dark bubble, tail on the right, types ~25 ms/letter on each text change,
+  whole line at once with reduced motion, aria-live polite (full line read once). Not wired in. tsc, test 7/7, build pass.
+- In progress: — (stopped for freeze)
+- Next: —
 - Blockers: —
 - Usage: B cannot read its own meter; Farhan checks Settings → Usage on PC 2
 
