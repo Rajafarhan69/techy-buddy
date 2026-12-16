@@ -48,6 +48,10 @@ Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules 
   (64px) ends at 385px, last "B" clipped. Both endings play, no console errors.
   `components/b/MonsterLine.tsx` ({ text }): dark bubble, tail on the right, types ~25 ms/letter on each text change,
   whole line at once with reduced motion, aria-live polite (full line read once). Not wired in. tsc, test 7/7, build pass.
+- Done: Round 5 sounds. `components/b/sfx.ts`: play(name) for heartbeat, static, clang, tick, wrong, right, win, lose,
+  click; all Web Audio synthesis (no files), one lazy AudioContext, master gain 0.25, try/catch everywhere;
+  setMuted/isMuted saved in localStorage "lt-muted" (default on). `components/b/SoundToggle.tsx`: 44px round mute
+  button (aria-pressed = muted). Not wired in. tsc, test 7/7, build pass; sounds not listened to on PC 2.
 - In progress: — (stopped for freeze)
 - Next: —
 - Blockers: —
