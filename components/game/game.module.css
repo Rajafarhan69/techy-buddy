@@ -229,3 +229,28 @@
 }
 @media (max-width: 560px) { .recCh { display: none; } .recBar { padding: 4px 0 0; flex-wrap: wrap; } .recName, .recCh { font-size: 16px; } .haunt .intro { padding-top: 56px; } }
 @media (prefers-reduced-motion: reduce) { .scan, .roll, .rec, .ga, .gb, .tabgone, .dontPress:hover, .tvRow:hover { animation: none; } }
+
+/* ---------- one-screen H2 intro + watching eyes ---------- */
+.introH2 { align-items: center; padding-top: 0; min-height: calc(100dvh - 100px); }
+.introH2 .introTitle { font-size: clamp(40px, min(6.4vw, 10vh), 92px); }
+.introH2 .glitchWrap { margin-bottom: 14px; }
+.introH2 .kicker { margin-bottom: 8px; }
+.introH2 .introLead { font-size: clamp(15px, 1.35vw, 18px); margin-bottom: 16px; }
+.introH2 .scareLine { margin: 8px 0 10px; font-size: 17px; min-height: 22px; }
+.miniRules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 660px; }
+.miniRules li { padding: 10px 12px; border: 1px solid var(--night-line); border-radius: 8px; background: rgba(255,255,255,.03); font-size: 13.5px; line-height: 1.4; color: #C6A8A8; }
+.miniRules b { color: #FBFAFA; }
+.signal { min-height: min(78vh, 620px); }
+.eyesField { position: absolute; left: 0; right: 0; top: 0; height: 34%; pointer-events: none; }
+.eyePair { position: absolute; display: flex; gap: 14px; transform-origin: left top; animation: eyeBlink 6s infinite; }
+.eyeBall { position: relative; width: 34px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #FF5A3C, #AF1F0F 60%, #3A0603); box-shadow: 0 0 18px rgba(224,64,46,.8), 0 0 40px rgba(175,31,15,.5); overflow: hidden; }
+.eyePupil { position: absolute; left: 50%; top: 50%; width: 8px; height: 14px; margin: -7px 0 0 -4px; border-radius: 50%; background: #050202; transition: transform .08s linear; }
+.lurk { right: 10px; bottom: 0; }
+@keyframes eyeBlink { 0%, 90%, 100% { opacity: 1; } 93% { opacity: .05; } 96% { opacity: 1; } }
+@media (max-width: 900px) {
+  .introH2 { min-height: 0; }
+  .signal { min-height: 0; }
+  .eyesField { position: relative; height: 90px; }
+}
+@media (max-width: 560px) { .miniRules { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .eyePair { animation: none; } .eyePupil { transition: none; } }

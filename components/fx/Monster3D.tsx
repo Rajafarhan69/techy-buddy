@@ -141,7 +141,7 @@ function Monster({ palette, mood: moodProp, peek, onPoke }: { palette: MonsterPa
     const e = 1 - Math.pow(1 - enter.current, 3);
     roarT.current = roar ? roarT.current + dt : 0;
     if (root.current) {
-      root.current.position.x = peek ? THREE.MathUtils.lerp(3.2, 0.35, e) : 0;
+      root.current.position.x = peek ? THREE.MathUtils.lerp(3.2, -0.15, e) : 0;
       root.current.rotation.z = peek ? THREE.MathUtils.lerp(0, 0.16, e) + Math.sin(t * 1.4) * 0.02 : Math.sin(t * 1.2) * 0.015;
       root.current.position.y = Math.sin(t * 2) * 0.03 + (roar ? Math.sin(roarT.current * 40) * 0.03 : 0);
       root.current.rotation.y = d(root.current.rotation.y, px * 0.4 - (peek ? 0.2 : 0), 9, dt);

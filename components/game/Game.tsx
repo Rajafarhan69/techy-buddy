@@ -107,28 +107,16 @@ export function Game() {
               <button type="button" className={s.dontPress} onClick={pressIt}>Don&rsquo;t press this</button>
             </div>
             <p className={s.scareLine} aria-live="polite">{SCARE[Math.min(pressed, SCARE.length - 1)]}</p>
-            <ol className={s.rules}>
-              <li><b>Goal:</b> solve 3 linked browser puzzles. Levels 1 and 2 each give you a fragment. Level 3 needs both.</li>
-              <li><b>Clues</b> are hidden in ordinary browser things. The <b>Hint</b> button gives a nudge, never the answer.</li>
-              <li><b>Controls:</b> tap or click. On a keyboard use Tab, Enter and the arrow keys. Wrong answers cost nothing but time.</li>
-              <li>The clock starts only when you press Tune in and keeps running across all levels.</li>
-            </ol>
+            <ul className={s.miniRules} aria-label="How to play">
+              <li><b>3 linked puzzles.</b> Levels 1 and 2 each give a fragment. Level 3 needs both.</li>
+              <li><b>Clues</b> hide in ordinary browser things. <b>Hint</b> gives a nudge, never the answer.</li>
+              <li><b>Controls:</b> tap, click, or keyboard (Tab, Enter, arrow keys).</li>
+              <li><b>Clock</b> starts on Tune in and runs across all levels. Wrong answers only cost time.</li>
+            </ul>
           </div>
           <div className={s.signal}>
-            <div className={s.tv}>
-              <div className={s.tvTabs} aria-hidden>
-                <span className={s.tvTabOn}>⟲ Restore session</span>
-                <span className={s.tabgone}>✉ Inbox</span>
-                <span className={s.tabgone} style={{ animationDelay: "1.3s" }}>✕ Leave this page?</span>
-              </div>
-              <div className={s.tvBody}>
-                <p className={s.tvLabel}>History · last visitor</p>
-                {[["◆ Cart (1 item)", false], ["★ Daily Loop News", false], ["● Inbox (3)", false], ["▲ Home", true]].map(([t, last]) => (
-                  <div key={t as string} className={`${s.tvRow} ${last ? s.tvLast : ""}`}><span>{t as string}</span><span className={s.tvTime}>{last ? "··:·· · last seen" : "··:··"}</span></div>
-                ))}
-              </div>
-            </div>
-            <div className={s.lurk}><Tabby mood={tabbyMood} say={say} size={340} onPoke={poke} peek /></div>
+            <WatchEyes />
+            <div className={s.lurk}><Tabby mood={tabbyMood} say={say} size={360} onPoke={poke} peek /></div>
           </div>
         </section>
       </main>
@@ -256,6 +244,37 @@ function RunawayClose() {
       <button type="button" className={s.runner} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
         onPointerEnter={(e) => { if (e.pointerType === "mouse") run(); }} onClick={run} aria-describedby="run-line">✕ Close</button>
       <span id="run-line" className={s.runLine} aria-live="polite">{line}</span>
+    </div>
+  );
+}
+
+// H3 eyes: red eyes in the dark that follow the pointer and blink at different times. Decorative.
+const EYE_SPOTS = [
+  { x: 14, y: 8, s: 1 }, { x: 68, y: 4, s: 0.7 }, { x: 40, y: 24, s: 0.55 }, { x: 82, y: 30, s: 0.85 }, { x: 6, y: 40, s: 0.6 },
+];
+function WatchEyes() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const move = (e: PointerEvent) => {
+      el.querySelectorAll<HTMLElement>("[data-pupil]").forEach((p) => {
+        const r = p.parentElement!.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300) * r.width * 0.22;
+        p.style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`;
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
+  return (
+    <div ref={box} className={s.eyesField} aria-hidden>
+      {EYE_SPOTS.map((e, i) => (
+        <div key={i} className={s.eyePair} style={{ left: `${e.x}%`, top: `${e.y}%`, transform: `scale(${e.s})`, animationDelay: `${i * 1.7}s` }}>
+          <span className={s.eyeBall}><span data-pupil className={s.eyePupil} /></span>
+          <span className={s.eyeBall}><span data-pupil className={s.eyePupil} /></span>
+        </div>
+      ))}
     </div>
   );
 }

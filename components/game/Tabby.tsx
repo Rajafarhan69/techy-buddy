@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import type { MonsterMood } from "@/components/fx/Monster3D";
 import { MONSTER_PALETTES } from "@/components/fx/Monster3D";
 import s from "./game.module.css";
+import { MonsterLine } from "@/components/b/MonsterLine";
 
 const Monster3D = dynamic(() => import("@/components/fx/Monster3D").then((m) => m.Monster3D), {
   ssr: false,
@@ -17,7 +18,7 @@ const MOOD: Record<ShellMood, MonsterMood> = { idle: "idle", happy: "happy", thi
 export function Tabby({ mood, say, size = 220, onPoke, peek = false }: { mood: ShellMood; say?: string; size?: number; onPoke?: () => void; peek?: boolean }) {
   return (
     <div className={s.tabby}>
-      {say && <p className={s.bubble} aria-live="polite"><b>Lurk:</b> {say}</p>}
+      {say && <MonsterLine text={`Lurk: ${say}`} />}
       <div style={{ width: size, height: size * 1.15 }} className={s.tabbyStage}>
         <Monster3D palette={MONSTER_PALETTES.toxic} mood={MOOD[mood]} peek={peek} onPoke={onPoke}
           label="Lurk, a furry green monster holding a knife. Its eyes follow you. Tap it and it roars." style={{ width: "100%", height: "100%" }} />
