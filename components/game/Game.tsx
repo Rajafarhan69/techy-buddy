@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameState, LevelId, LevelProps } from "@/lib/game/types";
 import type { Mood3D } from "@/components/fx/Mascot3D";
 import { initialState, start, submit, tick, restart, remainingMs, takeHint, foundClue, isUnlocked, formatClock, ending, HINTS, GAME_MS } from "@/lib/game/engine";
-import { Level1, Level2 } from "./TempLevels";
+import { Level1 } from "@/components/b/levels/Level1";
+import { Level2 } from "@/components/b/levels/Level2";
 import { Level3 } from "./Level3";
 import { Tabby } from "./Tabby";
 import { BounceTitle } from "@/components/fx/BounceTitle";
@@ -58,7 +59,8 @@ export function Game() {
     setFlash(result.ok ? { mood: "wow", say: result.message } : { mood: "sad", say: "Not quite. Your fragments are safe. Try again." });
     return result;
   }, []);
-  const onClue = useCallback((id: string) => setG((cur) => foundClue(cur, id)), []);
+  // Deferred so a level may call it from anywhere (even inside its own state update).
+  const onClue = useCallback((id: string) => queueMicrotask(() => setG((cur) => foundClue(cur, id))), []);
 
   const loop = (what: string) => { if (g.status !== "playing") return; setLoops((n) => n + 1); setToast(`${what}: every exit leads back to the same page.`); };
 
