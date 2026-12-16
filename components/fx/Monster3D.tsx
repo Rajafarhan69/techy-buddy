@@ -216,18 +216,18 @@ function Monster({ palette, mood: moodProp, peek, walk, slash, onPoke }: { palet
       {[-0.42, 0.42].map((x) => (
         <group key={x} position={[x, 0, 0.1]}>
           <mesh material={m.fur} position={[0, 0.42, 0]} castShadow><capsuleGeometry args={[0.24, 0.45, 8, 16]} /></mesh>
-          <Fur count={1300} radius={0.3} scale={LEG} base={palette.fur} tip={palette.tip} position={[0, 0.42, 0]} />
+          <Fur count={800} radius={0.3} scale={LEG} base={palette.fur} tip={palette.tip} position={[0, 0.42, 0]} />
           <mesh material={m.fur} position={[0, 0.1, 0.12]} scale={[1.25, 0.6, 1.5]} castShadow><sphereGeometry args={[0.24, 24, 24]} /></mesh>
           {[-0.12, 0, 0.12].map((cx) => <mesh key={cx} material={m.claw} position={[cx, 0.06, 0.47]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.04, 0.12, 10]} /></mesh>)}
         </group>
       ))}
       <group position={[0, 1.15, 0]}>
         <mesh material={m.fur} scale={[1.25, 1.3, 1.05]} castShadow><sphereGeometry args={[0.72, 40, 40]} /></mesh>
-        <Fur count={8000} radius={0.72} scale={LOWER} base={palette.fur} tip={palette.tip} />
+        <Fur count={4200} radius={0.72} scale={LOWER} base={palette.fur} tip={palette.tip} />
       </group>
       <group ref={head} position={[0, 2.0, 0]}>
         <mesh material={m.fur} scale={BODY} castShadow><sphereGeometry args={[0.98, 48, 48]} /></mesh>
-        <Fur count={12000} radius={0.98} scale={BODY} base={palette.fur} tip={palette.tip} />
+        <Fur count={6500} radius={0.98} scale={BODY} base={palette.fur} tip={palette.tip} />
         <group position={[-0.45, 0.78, -0.05]} rotation={[0, 0, 0.1]}><Horn side={-1} color={palette.horn} /></group>
         <group position={[0.45, 0.78, -0.05]} rotation={[0, 0, -0.1]}><Horn side={1} color={palette.horn} /></group>
         {[-1, 1].map((s) => (
@@ -298,7 +298,7 @@ type Props = { palette?: MonsterPalette; mood?: MonsterMood; peek?: boolean; wal
 export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek = false, walk = false, slash = false, onPoke, className, style, label = "A furry 3D monster. Tap it and it roars." }: Props) {
   return (
     <div className={className} style={{ width: "100%", height: "100%", touchAction: "pan-y", ...style }} role="img" aria-label={label}>
-      <Canvas shadows camera={{ position: [0, 2.0, 10.2], fov: 32 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}
+      <Canvas shadows camera={{ position: [0, 2.0, 10.2], fov: 32 }} dpr={[1, 1.25]} gl={{ antialias: true, alpha: true }}
         onCreated={({ camera }) => camera.lookAt(0, 1.75, 0)}>
         <ambientLight intensity={0.55} />
         <directionalLight position={[3, 5, 4]} intensity={1.7} castShadow shadow-mapSize={[1024, 1024]} />
