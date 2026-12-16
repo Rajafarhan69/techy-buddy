@@ -13,8 +13,8 @@ Until it lands, load it at runtime with a fallback, or skip it.
 
 | Agent | Where | Branch | Owns (may create/edit) |
 |---|---|---|---|
-| A: lead + integrator | Mac (Farhan's main Claude) | `agent/a-farhan` | `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `app/site.css`, `components/Site.tsx`, `components/Mascot*.tsx`, `components/fx/**`, `app/lab/page.tsx`, `components/game/**`, `lib/game/**`, `tests/**`, `lib/types.ts`, `lib/config.ts`, `public/**`, `package.json`, `README.md`, `docs/**` (except your own STATUS section), root config |
-| B: builder | Windows PC 2 (second Claude) | `agent/b-pc2` | `components/b/**` (incl. `components/b/levels/**`), `app/lab/b/**`, plus the folders A assigns per round in `docs/STATUS.md` |
+| A: lead + integrator | Mac (Farhan's main Claude) | `agent/a-farhan` | `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `app/site.css`, `components/Site.tsx`, `components/Mascot*.tsx`, `components/fx/**`, `components/game/**`, `lib/game/**`, `tests/**`, `lib/types.ts`, `lib/config.ts`, `public/**`, `package.json`, `README.md`, `docs/**` (except your own STATUS section), root config |
+| B: builder | Windows PC 2 (second Claude) | `agent/b-pc2` | `components/b/**` (incl. `components/b/levels/**`), plus the folders A assigns per round in `docs/STATUS.md` |
 
 - B styles its own parts with CSS modules (`*.module.css` next to the component) that use the tokens
   from `app/globals.css` (`var(--deep)` etc.). B never edits `globals.css` / `site.css`; ask A for a new token.

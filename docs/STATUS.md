@@ -10,27 +10,19 @@ creativity 20, puzzle logic 15, tool use 10, demo 5. Submit: public link, repo +
 Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules + tests: `lib/game/engine.ts`, `npm test`.
 
 ## A (Mac, agent/a-farhan)
-- Done: starter kit (Next.js 16, design tokens, glass header, 3D mascot, team docs)
-- Done: Round 0 fx elements on /lab — GlassHelix, Preloader, ScrollWords, BounceTitle, SpinBadge, FlavorSwitch + Can, MascotGuide, Magnetic, TiltCard, Reveal, FloatLayer, Cursor, Marker (checked 1440 + 375)
-- Done: full 3D mascot `Mascot3D` + playground /lab/mascot (re-theme with palette/ears/accessory/mood); Vercel live
-- Done: merged B round 0 into main (tsc + build pass, /lab/b checked 1440 + 375, no console errors)
 - Done: game contract, puzzle data, engine + 7 rule tests (npm test)
 - Done: game shell (browser chrome, sticky clock, hints, fragments, Tabby, endings) + Level 3; B's Level1/Level2 merged and played through; README
 - Private solution key: outside the repo (A's notes folder), Farhan sends it to judges
-- In progress: polish + B round 2
+- Done: B round 2 merged; app shows only the game
+- In progress: —
 - Next: final live check, Farhan records timeout clip, submission
 - Blockers: —
-- Usage: 43% of 5-hour window at 09:58 (resets 10:10), weekly 28%
+- Usage: 15% of 5-hour window at 13:00, weekly 30%
 
 ## B (PC 2, agent/b-pc2)
-- Owns Round 1: `components/b/levels/**` (Level1, Level2) + `app/lab/b/**`
-- Done: Round 0 elements on /lab/b (all in `components/b/`, CSS module next to each): GridHero, IsoFlow, SCurveChart,
-  BookingCard, StatGrid, IconTiles (+ `tileIcons` inline SVG set), LogoMarquee, ThinBigTitle. Shared hook `useInView.ts`
-  (+ `reducedMotion()`), lab layout CSS `lab.module.css`. tsc + build pass; checked 1440 and 375 (no sideways scroll).
-- Notes for A: GridHero play button only renders when `card.href` is set. BookingCard "Reserve" shows a local
-  "held" summary (no network). StatGrid demo uses real numbers about this build; GridHero demo numbers say "Example".
+- Owns Round 1: `components/b/levels/**` (Level1, Level2)
 - Done: Round 1 `components/b/levels/Level1.tsx` + `Level2.tsx` (+ CSS modules, shared `Feedback.tsx` live box
-  "Correct"/"Not yet" + engine message). Demo with the real engine at /lab/b/levels ("Time is up" checkbox = disabled).
+  "Correct"/"Not yet" + engine message).
   - Level1: drag (mouse anywhere on card, touch via the grip, window pointer listeners), arrow keys on a focused card,
     ‹ › buttons; position changes announced in a hidden live region. History = mini toolbar button or "h" key
     (ignored in inputs) → onClue("l1-history"). Submits ids joined by commas.

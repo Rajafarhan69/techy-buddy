@@ -1,14 +1,14 @@
-# Element library (built before the task; reuse what fits)
+# UI components (reuse what fits)
 
 Every element is a self-contained component with props, works at 1440px and 375px, respects
-`prefers-reduced-motion`, and has a demo on the lab pages: `/lab` (A) and `/lab/b` (B).
+`prefers-reduced-motion`.
 
 Fonts (CSS vars in `app/globals.css`): `--f-clean` General Sans, `--f-tech` Clash Display,
 `--f-play` Lilita One, default Satoshi. Palettes: forest/mint (default), `--night*` + `--glow`
 (ZeBeyond dark), `--navy` + `--electric` (3D site).
 Packages available: `three`, `@react-three/fiber`, `@react-three/drei`, `motion` (import from "motion/react").
 
-## A (Mac) builds in `components/fx/**`, demo in `app/lab/page.tsx`
+## A (Mac): `components/fx/**`
 
 | Element | From | What it does |
 |---|---|---|
@@ -26,7 +26,7 @@ Packages available: `three`, `@react-three/fiber`, `@react-three/drei`, `motion`
 | `Cursor` | all | Custom dot + lagging ring that grows over links/buttons (mouse only) |
 | `Marker` | Parhai Buddy | Highlight / strike / underline that draws itself when visible |
 
-## The 3D mascot (A) — `components/fx/Mascot3D.tsx`, playground `/lab/mascot`
+## The 3D mascot (A) — `components/fx/Mascot3D.tsx`
 
 Full real-time 3D vinyl-toy character built from shapes (no model files, nothing to download).
 Alive: breathes, blinks, wags tail, head + body turn toward the mouse anywhere on the page, ears perk and
@@ -37,7 +37,7 @@ Re-theme per project with props, or build a new character on the same rig:
 Load it client-only: `dynamic(() => import(...).then(m => m.Mascot3D), { ssr: false })`.
 The old flat SVG `Mascot` stays only as a small icon fallback.
 
-## B (PC 2) builds in `components/b/**`, demo in `app/lab/b/page.tsx`
+## B (PC 2): `components/b/**`
 
 | Element | From | What it does |
 |---|---|---|
