@@ -45,10 +45,10 @@
 .newTab { flex: 0 0 44px; height: 44px; border: 0; background: transparent; color: #AFC0B8; font-size: 22px; border-radius: 12px; }
 .toolbar { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
 .navBtns { display: flex; gap: 4px; }
-.navBtns button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #C9D6D0; font-size: 18px; }
+.navBtns button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #C9D6D0; font-size: 18px; }
 .navBtns button:hover { background: rgba(255,255,255,.08); }
 .address { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; background: rgba(0,0,0,.35); color: #C9D6D0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; white-space: nowrap; overflow: hidden; }
-.clock { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(94,230,176,.14); color: var(--glow); font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; }
+.clock { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(94,230,176,.14); color: var(--glow); font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; }
 .clock small { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .clockAmber { background: rgba(242,193,78,.16); color: var(--gold); }
 .clockRed { background: rgba(255,107,91,.18); color: #FF8A7A; animation: pulse 1s infinite; }
@@ -56,7 +56,7 @@
 .levelBar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: rgba(94,230,176,.05); }
 .levelNum { font-weight: 900; color: var(--glow); white-space: nowrap; }
 .levelStory { flex: 1; color: #C9D6D0; }
-.hintBtn { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(242,193,78,.5); background: transparent; color: var(--gold); font-weight: 800; }
+.hintBtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(242,193,78,.5); background: transparent; color: var(--gold); font-weight: 800; }
 .hint { margin: 0; padding: 12px 16px; background: rgba(242,193,78,.1); color: #F7DFA0; border-top: 1px solid rgba(242,193,78,.2); }
 .body { display: grid; grid-template-columns: 1fr 300px; min-height: 560px; }
 .viewport { min-width: 0; background: var(--night); padding: clamp(14px, 2vw, 26px); }
@@ -120,7 +120,7 @@
   .levelBar { flex-wrap: wrap; }
   .levelStory { display: none; }
   .tabstrip { padding: 6px 6px 0; }
-  .tab { min-height: 40px; }
+  .tab { min-height: 44px; }
   .hintBtn { margin-left: auto; }
   .tab { max-width: 180px; padding: 0 10px; }
   .body { min-height: 0; }
@@ -134,3 +134,16 @@
 .page .endWin .endTitle { color: var(--glow); }
 .page .endLose .endTitle { color: #FF8A7A; }
 .page .sideTitle { color: #9DB0A7; }
+.scene { margin: 0 0 22px; max-width: 640px; }
+.levelNum:focus { outline: none; }
+.levelNum:focus-visible { outline: 3px solid var(--glow); outline-offset: 4px; border-radius: 6px; }
+.introText, .endText { min-width: 0; }
+@media (max-width: 560px) {
+  .introTitle { font-size: 44px; }
+  .intro, .end { padding-right: 6px; }
+  .tab:not(.tabOn) .tabState, .tab:not(.tabOn) .tabTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabOn { max-width: 150px; }
+  .tab { gap: 5px; padding: 0 12px; font-size: 13px; min-width: 44px; justify-content: center; }
+  .tabstrip { gap: 4px; }
+  .tab { min-height: 44px; }
+}

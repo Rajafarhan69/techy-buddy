@@ -6,12 +6,14 @@ import type { LevelProps, SubmitResult } from "@/lib/game/types";
 import { L3_PROMPT } from "@/lib/game/puzzles";
 import s from "./game.module.css";
 
-export function Level3({ disabled, onSubmit, onClue }: LevelProps) {
+export function Level3({ disabled, onSubmit, onClue, onFakeExit }: LevelProps) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [res, setRes] = useState<SubmitResult | null>(null);
   const [dodge, setDodge] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const shut = () => { setOpen(false); closeBtn.current?.focus(); };
 
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
 
@@ -25,17 +27,17 @@ export function Level3({ disabled, onSubmit, onClue }: LevelProps) {
       <p className={s.l3Lead}>Every link on this page leads back here. Only one control was left by the browser makers.</p>
       <div className={s.l3Fake}>
         <button type="button" className={s.l3Link} disabled={disabled}
-          onClick={() => setDodge((d) => d + 1)}>Go home ↺</button>
+          onClick={() => { setDodge((d) => d + 1); onFakeExit?.("Go home"); }}>Go home ↺</button>
         <button type="button" className={s.l3Link} disabled={disabled}
-          onClick={() => setDodge((d) => d + 1)}>Log out ↺</button>
-        <button type="button" className={s.l3Close} disabled={disabled} onClick={() => setOpen(true)}>
+          onClick={() => { setDodge((d) => d + 1); onFakeExit?.("Log out"); }}>Log out ↺</button>
+        <button type="button" ref={closeBtn} className={s.l3Close} disabled={disabled} onClick={() => setOpen(true)}>
           <span aria-hidden>✕</span> Close this tab
         </button>
       </div>
       {dodge > 0 && <p className={s.l3Dodge} aria-live="polite">That link reloaded this page ({dodge}×). Try closing the tab instead.</p>}
 
       {open && (
-        <div className={s.dialog} role="dialog" aria-modal="false" aria-labelledby="leave-title">
+        <div className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="leave-title" onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); shut(); } }}>
           <h3 id="leave-title">Leave this page?</h3>
           <p>Changes you made may not be saved. This tab is locked with a 4-digit exit code.</p>
           <details className={s.details} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) onClue("l3-details"); }}>
@@ -59,7 +61,7 @@ export function Level3({ disabled, onSubmit, onClue }: LevelProps) {
           <div aria-live="polite" className={res ? (res.ok ? s.ok : s.bad) : s.msgEmpty}>
             {res && <><b>{res.ok ? "Correct." : "Not yet."}</b> {res.message}</>}
           </div>
-          <button type="button" className={s.stay} onClick={() => setOpen(false)} disabled={disabled}>Stay on page</button>
+          <button type="button" className={s.stay} onClick={shut} disabled={disabled}>Stay on page</button>
         </div>
       )}
     </div>

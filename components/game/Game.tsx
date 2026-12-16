@@ -8,6 +8,8 @@ import { initialState, start, submit, tick, restart, remainingMs, takeHint, foun
 import { Level1 } from "@/components/b/levels/Level1";
 import { Level2 } from "@/components/b/levels/Level2";
 import { Level3 } from "./Level3";
+import { EscapeScene } from "@/components/b/endings/EscapeScene";
+import { LoopScene } from "@/components/b/endings/LoopScene";
 import { Tabby } from "./Tabby";
 import { BounceTitle } from "@/components/fx/BounceTitle";
 import { Marker } from "@/components/fx/Marker";
@@ -38,6 +40,9 @@ export function Game() {
   const [loops, setLoops] = useState(0);
   const [run, setRun] = useState(0);
   const pokeI = useRef(0);
+  const levelHead = useRef<HTMLSpanElement>(null);
+  // Keyboard users: after Start or a solved level, move focus to the new level's title.
+  useEffect(() => { if (g.status === "playing") levelHead.current?.focus(); }, [g.status, g.level]);
 
   // One clock for the whole game.
   useEffect(() => {
@@ -106,6 +111,7 @@ export function Game() {
           <div className={s.endText}>
             <p className={s.kicker}>{won ? `Escaped with ${formatClock(left)} left` : "00:00 · Time is up"}</p>
             <h1 className={s.endTitle}>{won ? end.title : "The tab reloads forever"}</h1>
+            <div className={s.scene}>{won ? <EscapeScene loops={loops} /> : <LoopScene />}</div>
             {won ? (
               <ol className={s.endSteps}>
                 {end.lines.map((l, i) => <Reveal key={l} delay={i * 0.15}><li>{l}</li></Reveal>)}
@@ -130,7 +136,7 @@ export function Game() {
 
   // ---------- Playing ----------
   const level = g.level;
-  const props = (id: LevelId): LevelProps => ({ disabled: over, onSubmit: (a) => onSubmit(id, a), onClue });
+  const props = (id: LevelId): LevelProps => ({ disabled: over, onSubmit: (a) => onSubmit(id, a), onClue, onFakeExit: loop });
   const urgent = left <= 30_000 ? s.clockRed : left <= 60_000 ? s.clockAmber : "";
   return (
     <main className={s.page}>
@@ -162,7 +168,7 @@ export function Game() {
           </div>
         </div>
         <div className={s.levelBar}>
-          <span className={s.levelNum}>Level {level} of 3</span>
+          <span className={s.levelNum} ref={levelHead} tabIndex={-1}>Level {level} of 3</span>
           <span className={s.levelStory}>{STORY[level]}</span>
           <button type="button" className={s.hintBtn} disabled={g.hints[level]} onClick={() => setG((cur) => takeHint(cur, level))}>
             {g.hints[level] ? "Hint shown" : "Hint"}

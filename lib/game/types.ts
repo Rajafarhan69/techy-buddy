@@ -16,6 +16,8 @@ export interface LevelProps {
   onSubmit: (answer: string) => SubmitResult;
   /** Tell the shell the player uncovered a hidden clue (e.g. "l1-history"). Safe to call more than once. */
   onClue: (clueId: string) => void;
+  /** Optional: tell the shell the player tried a fake exit (counted on the ending screen). */
+  onFakeExit?: (what: string) => void;
 }
 
 export interface Fragment { id: "A" | "B"; title: string; value: string; note: string }
