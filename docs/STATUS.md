@@ -27,8 +27,18 @@ Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules 
   (+ `reducedMotion()`), lab layout CSS `lab.module.css`. tsc + build pass; checked 1440 and 375 (no sideways scroll).
 - Notes for A: GridHero play button only renders when `card.href` is set. BookingCard "Reserve" shows a local
   "held" summary (no network). StatGrid demo uses real numbers about this build; GridHero demo numbers say "Example".
+- Done: Round 1 `components/b/levels/Level1.tsx` + `Level2.tsx` (+ CSS modules, shared `Feedback.tsx` live box
+  "Correct"/"Not yet" + engine message). Demo with the real engine at /lab/b/levels ("Time is up" checkbox = disabled).
+  - Level1: drag (mouse anywhere on card, touch via the grip, window pointer listeners), arrow keys on a focused card,
+    ‹ › buttons; position changes announced in a hidden live region. History = mini toolbar button or "h" key
+    (ignored in inputs) → onClue("l1-history"). Submits ids joined by commas.
+  - Level2: folders (tabs on top under 640px), list, reader; opening e5 → onClue("l2-spam"). Decoder ring = alphabet
+    mapping with −/+ shift only. Reset form (Enter works), value kept after a wrong try.
+  - Checked: keyboard, mouse drag, correct + wrong answers, disabled (no enabled control, cards not focusable),
+    1440 + 375 (no sideways scroll, all controls ≥44px). Touch drag not tested on a real phone.
+  - tsc, npm test (7/7), build pass.
 - In progress: —
-- Next: Round 1 = Level 1 + Level 2 (see docs/CONTRACT.md)
+- Next: whatever A sends
 - Blockers: —
 - Usage: B cannot read its own meter; Farhan checks Settings → Usage on PC 2
 
