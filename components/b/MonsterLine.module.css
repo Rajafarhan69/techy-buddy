@@ -1,0 +1,7 @@
+/* Colours from A's round 4 brief. The not-yet-typed letters keep their space (invisible), so the bubble never jumps. */
+.bubble{position:relative;display:inline-block;max-width:240px;padding:10px 14px;border-radius:14px;background:#120606;border:1px solid rgba(224,64,46,.5);
+  color:#FBFAFA;font-family:"Special Elite",ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:14px;font-style:normal;line-height:1.45;overflow-wrap:anywhere}
+.bubble::after{content:"";position:absolute;top:50%;right:-7px;width:12px;height:12px;margin-top:-6px;background:#120606;
+  border-top:1px solid rgba(224,64,46,.5);border-right:1px solid rgba(224,64,46,.5);transform:rotate(45deg)}
+.rest{visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
