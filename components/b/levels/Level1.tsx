@@ -11,9 +11,13 @@ import s from "./Level1.module.css";
 
 const ord = ["1st", "2nd", "3rd", "4th"];
 
+const ICON = { tri: "home", dot: "mail", star: "newspaper", dia: "shopping_cart" } as const;
+
 function Fav({ sym, size = 44 }: { sym: L1Tab["sym"]; size?: number }) {
   const m = SYMBOLS[sym];
-  return <span className={s.fav} style={{ background: m.color, width: size, height: size }} aria-hidden="true">{m.char}</span>;
+  return <span className={s.fav} style={{ background: m.color, width: size, height: size }} aria-hidden="true">
+    <span className="material-symbols-rounded" style={{ fontSize: Math.round(size * 0.55), fontVariationSettings: '"FILL" 1' }}>{ICON[sym]}</span>
+  </span>;
 }
 
 function Chevron({ dir }: { dir: "prev" | "next" }) {
