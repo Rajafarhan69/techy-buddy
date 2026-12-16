@@ -36,7 +36,13 @@ Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules 
   (4 across only when they fit), titles may wrap to 2 lines. Level2: folders 150px, list 260px, reader takes the
   rest (530px in the shell at 1440); focus returns to the Reset word field after a wrong try. Checked inside the
   real game at 1440 and 375 (no sideways scroll); tsc, npm test 7/7, build pass.
-- In progress: —
+- Done: Round 3 endings in `components/b/endings/` (not wired in; A wires them). `EscapeScene({ loops })`: tabs close
+  home → mail → news → shop, mint door opens, light spills, "Connection closed. You are out." + "Fake exits tried: N"
+  when loops > 0 (~2.6 s, once). `LoopScene()`: address bar types loop://home, reload icon turns, clears, repeats;
+  "Reloads: N" counter. Both 100% wide, max 640px, 220px tall, role="img" + aria-label, motion/react, reduced motion
+  = final/static frame. Tried inside the game via a local-only Game.tsx import (not committed): win and timeout at
+  700 and 375 px, no sideways scroll. Suggested spot: right under the end title. Reduced-motion path not tried in a browser.
+- In progress: QA pass on the live site (report goes to A through Farhan)
 - Next: whatever A sends
 - Blockers: —
 - Usage: B cannot read its own meter; Farhan checks Settings → Usage on PC 2
