@@ -26,6 +26,7 @@ const STORY: Record<LevelId, string> = {
   2: "Fragment A is yours. Now the browser wants a password reset.",
   3: "Two fragments, one door. Close this tab for good.",
 };
+const SCARE = ["", "You pressed it.", "It knows you are here now.", "Stop. Pressing. It.", "Lurk is getting closer."];
 const POKES = ["I have lived in this tab longer than I can remember.", "Every exit leads back here. Well, almost every exit.", "Don't look at the knife. Look at the clues.", "Clues hide in ordinary browser things."];
 const CLUE_NAMES: Record<string, string> = { "l1-history": "Browser history", "l2-spam": "Spam folder email", "l3-details": "Dialog details" };
 
@@ -72,30 +73,63 @@ export function Game() {
   const playing = g.status === "playing";
   const over = g.status === "timeout" || (playing && left <= 0);
   const tabbyMood: Mood3D = flash?.mood ?? (g.status === "won" ? "happy" : g.status === "timeout" ? "sad" : g.hints[g.level] ? "thinking" : "idle");
-  const say = flash?.say ?? (g.status === "intro" ? "I'm Lurk. I live in this tab. Nobody leaves. Unless you are quick." : g.status === "won" ? "You did it! The loop is broken." : g.status === "timeout" ? "The tab reloaded. Again. Want another go?" : STORY[g.level]);
+  const say = flash?.say ?? (g.status === "intro" ? "Those tabs close by themselves. I didn't touch them." : g.status === "won" ? "You did it! The loop is broken." : g.status === "timeout" ? "The tab reloaded. Again. Want another go?" : STORY[g.level]);
+  const [pressed, setPressed] = useState(0);
+  const [scared, setScared] = useState(false);
+  const pressIt = () => { setPressed((n) => n + 1); setScared(true); setFlash({ mood: "wow", say: "I heard that." }); setTimeout(() => setScared(false), 160); };
   const poke = () => { pokeI.current = (pokeI.current + 1) % POKES.length; setFlash({ mood: "happy", say: POKES[pokeI.current] }); };
 
   // ---------- Intro ----------
   if (g.status === "intro") {
     return (
-      <main className={`${s.page} ${s.haunt}`}>
+      <main className={`${s.page} ${s.haunt} ${scared ? s.scared : ""}`}>
+        <div className={s.scan} aria-hidden />
+        <div className={s.roll} aria-hidden />
         <div className={s.fog} aria-hidden />
         <div className={s.ghost} aria-hidden>GET OUT</div>
+        <header className={s.recBar}>
+          <span className={s.recName}>THE LAST TAB <span className={s.rec}>● REC</span></span>
+          <span className={s.recMid}>BULCATHON 2026 · Escape the Internet</span>
+          <span className={s.recCh}>CH 03 · 05:00</span>
+        </header>
         <RunawayClose />
-        <section className={s.intro}>
+        <section className={`${s.intro} ${s.introH2}`}>
           <div className={s.introText}>
-            <p className={s.kicker}>BULCATHON 2026 · Escape the Internet</p>
-            <h1 className={s.introTitle}>The Last <span className={s.glitch} data-text="Tab">Tab</span></h1>
-            <p className={s.introLead}>The last tab will not close. Every back button, link and exit brings you <Marker kind="mark" color="rgba(224,64,46,.45)">back to the same page</Marker>. You have <b>five minutes</b> to break the loop.</p>
+            <p className={s.kicker}>SIGNAL LOST · TAB 1 OF 1</p>
+            <div className={s.glitchWrap}>
+              <h1 className={s.introTitle}>This tab is<br />still <span className={s.red}>watching.</span></h1>
+              <p className={`${s.introTitle} ${s.ga}`} aria-hidden>This tab is<br />still watching.</p>
+              <p className={`${s.introTitle} ${s.gb}`} aria-hidden>This tab is<br />still watching.</p>
+            </div>
+            <p className={s.introLead}>Someone was here before you. Their tabs keep closing and opening on their own. Find what they left behind in <b>five minutes</b>, or the signal takes you too.</p>
+            <div className={s.ctaRow}>
+              <Magnetic><button type="button" className={s.start} onClick={onStart} autoFocus>Tune in · 05:00</button></Magnetic>
+              <button type="button" className={s.dontPress} onClick={pressIt}>Don&rsquo;t press this</button>
+            </div>
+            <p className={s.scareLine} aria-live="polite">{SCARE[Math.min(pressed, SCARE.length - 1)]}</p>
             <ol className={s.rules}>
               <li><b>Goal:</b> solve 3 linked browser puzzles. Levels 1 and 2 each give you a fragment. Level 3 needs both.</li>
               <li><b>Clues</b> are hidden in ordinary browser things. The <b>Hint</b> button gives a nudge, never the answer.</li>
               <li><b>Controls:</b> tap or click. On a keyboard use Tab, Enter and the arrow keys. Wrong answers cost nothing but time.</li>
-              <li>The clock starts only when you press Start and keeps running across all levels.</li>
+              <li>The clock starts only when you press Tune in and keeps running across all levels.</li>
             </ol>
-            <Magnetic><button type="button" className={s.start} onClick={onStart} autoFocus>Start · 05:00</button></Magnetic>
           </div>
-          <Tabby mood={tabbyMood} say={say} size={320} onPoke={poke} peek />
+          <div className={s.signal}>
+            <div className={s.tv}>
+              <div className={s.tvTabs} aria-hidden>
+                <span className={s.tvTabOn}>⟲ Restore session</span>
+                <span className={s.tabgone}>✉ Inbox</span>
+                <span className={s.tabgone} style={{ animationDelay: "1.3s" }}>✕ Leave this page?</span>
+              </div>
+              <div className={s.tvBody}>
+                <p className={s.tvLabel}>History · last visitor</p>
+                {[["◆ Cart (1 item)", false], ["★ Daily Loop News", false], ["● Inbox (3)", false], ["▲ Home", true]].map(([t, last]) => (
+                  <div key={t as string} className={`${s.tvRow} ${last ? s.tvLast : ""}`}><span>{t as string}</span><span className={s.tvTime}>{last ? "··:·· · last seen" : "··:··"}</span></div>
+                ))}
+              </div>
+            </div>
+            <div className={s.lurk}><Tabby mood={tabbyMood} say={say} size={340} onPoke={poke} peek /></div>
+          </div>
         </section>
       </main>
     );

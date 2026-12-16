@@ -4,7 +4,7 @@
 // Alive: breathes, blinks, follows the mouse anywhere on the page, grins on hover, roars + shakes on tap.
 // `peek`: it slides in from the right edge and leans in, like it is peeking into the page.
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
@@ -28,8 +28,13 @@ if (typeof window !== "undefined") {
 // Fur: short tapered strands over an ellipsoid, pointing out along the surface normal with a little random lean.
 function Fur({ count, radius, scale, base, tip, position }: { count: number; radius: number; scale: [number, number, number]; base: string; tip: string; position?: [number, number, number] }) {
   const ref = useRef<THREE.InstancedMesh>(null);
-  const geo = useMemo(() => { const g = new THREE.ConeGeometry(0.03, 0.3, 4); g.translate(0, 0.1, 0); return g; }, []);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 }), []);
+  const geo = useMemo(() => {
+    const g = new THREE.ConeGeometry(0.021, 0.3, 4); g.translate(0, 0.13, 0);
+    const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) { const k = 0.32 + 0.68 * Math.min(1, Math.max(0, (pos.getY(i) + 0.02) / 0.3)); col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = k; }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3)); return g;
+  }, []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, vertexColors: true }), []);
   useLayoutEffect(() => {
     const m = ref.current; if (!m) return;
     const o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0), c0 = new THREE.Color(base), c1 = new THREE.Color(tip), c = new THREE.Color();
@@ -61,6 +66,41 @@ function Horn({ side, color }: { side: 1 | -1; color: string }) {
     return Array.from({ length: 40 }, (_, i) => ({ p: curve.getPoint(i / 39), r: (0.22 * (1 - i / 42) + 0.012) * (i % 3 === 0 ? 1.06 : 1) }));
   }, [side]);
   return <group>{pts.map((q, i) => <mesh key={i} material={mat} position={q.p} castShadow><sphereGeometry args={[q.r, 20, 16]} /></mesh>)}</group>;
+}
+
+// Chef's knife: extruded blade profile with a bevelled edge, steel bolster, wooden handle with 3 rivets, blood smeared on both faces.
+function Knife({ blood }: { blood: THREE.Material }) {
+  const parts = useMemo(() => {
+    const blade = new THREE.Shape();
+    blade.moveTo(-0.1, 0); blade.lineTo(0.11, 0); blade.lineTo(0.11, 0.5);
+    blade.quadraticCurveTo(0.11, 0.92, -0.08, 1.12); blade.lineTo(-0.1, 1.06); blade.lineTo(-0.1, 0);
+    const bladeGeo = new THREE.ExtrudeGeometry(blade, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.012, bevelSegments: 3, curveSegments: 24 });
+    bladeGeo.translate(0, 0, -0.004);
+    const smear = new THREE.Shape();
+    smear.moveTo(0.1, 0.3); smear.lineTo(0.1, 0.62); smear.quadraticCurveTo(0.09, 0.8, 0.02, 0.92);
+    smear.quadraticCurveTo(0.0, 0.8, 0.04, 0.7); smear.quadraticCurveTo(0.01, 0.6, 0.05, 0.52);
+    smear.lineTo(0.03, 0.36); smear.quadraticCurveTo(0.05, 0.3, 0.1, 0.3);
+    const smearGeo = new THREE.ShapeGeometry(smear, 16);
+    return {
+      bladeGeo, smearGeo,
+      steel: new THREE.MeshPhysicalMaterial({ color: "#C9CED3", metalness: 1, roughness: 0.16, clearcoat: 0.6, envMapIntensity: 2.2 }),
+      wood: new THREE.MeshPhysicalMaterial({ color: "#3A2014", roughness: 0.45, clearcoat: 0.7, clearcoatRoughness: 0.3 }),
+      rivet: new THREE.MeshPhysicalMaterial({ color: "#E7D7B0", metalness: 1, roughness: 0.25 }),
+    };
+  }, []);
+  return (
+    <group position={[0, 0.25, 0]}>
+      <mesh geometry={parts.bladeGeo} material={parts.steel} castShadow />
+      <mesh geometry={parts.smearGeo} material={blood} position={[0, 0, 0.0125]} />
+      <mesh geometry={parts.smearGeo} material={blood} position={[0, 0, -0.0125]} rotation={[0, Math.PI, 0]} scale={[-1, 1, 1]} />
+      <mesh material={blood} position={[0.1, 0.27, 0.014]}><capsuleGeometry args={[0.012, 0.06, 4, 8]} /></mesh>
+      <mesh material={parts.steel} position={[0, -0.025, 0]} rotation={[0, 0, Math.PI / 2]}><capsuleGeometry args={[0.035, 0.2, 8, 16]} /></mesh>
+      <RoundedBox args={[0.17, 0.46, 0.075]} radius={0.034} smoothness={4} position={[0.005, -0.29, 0]} material={parts.wood} castShadow />
+      {[-0.15, -0.29, -0.43].map((y) => (
+        <mesh key={y} material={parts.rivet} position={[0.005, y, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.018, 0.018, 0.082, 16]} /></mesh>
+      ))}
+    </group>
+  );
 }
 
 const EYES: [number, number, number][] = [[-0.37, 0.28, 0.3], [0.39, 0.3, 0.34]];
@@ -152,18 +192,18 @@ function Monster({ palette, mood: moodProp, peek, onPoke }: { palette: MonsterPa
       {[-0.42, 0.42].map((x) => (
         <group key={x} position={[x, 0, 0.1]}>
           <mesh material={m.fur} position={[0, 0.42, 0]} castShadow><capsuleGeometry args={[0.24, 0.45, 8, 16]} /></mesh>
-          <Fur count={900} radius={0.3} scale={LEG} base={palette.fur} tip={palette.tip} position={[0, 0.42, 0]} />
+          <Fur count={1300} radius={0.3} scale={LEG} base={palette.fur} tip={palette.tip} position={[0, 0.42, 0]} />
           <mesh material={m.fur} position={[0, 0.1, 0.12]} scale={[1.25, 0.6, 1.5]} castShadow><sphereGeometry args={[0.24, 24, 24]} /></mesh>
           {[-0.12, 0, 0.12].map((cx) => <mesh key={cx} material={m.claw} position={[cx, 0.06, 0.47]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.04, 0.12, 10]} /></mesh>)}
         </group>
       ))}
       <group position={[0, 1.15, 0]}>
         <mesh material={m.fur} scale={[1.25, 1.3, 1.05]} castShadow><sphereGeometry args={[0.72, 40, 40]} /></mesh>
-        <Fur count={5000} radius={0.72} scale={LOWER} base={palette.fur} tip={palette.tip} />
+        <Fur count={8000} radius={0.72} scale={LOWER} base={palette.fur} tip={palette.tip} />
       </group>
       <group ref={head} position={[0, 2.0, 0]}>
         <mesh material={m.fur} scale={BODY} castShadow><sphereGeometry args={[0.98, 48, 48]} /></mesh>
-        <Fur count={8000} radius={0.98} scale={BODY} base={palette.fur} tip={palette.tip} />
+        <Fur count={12000} radius={0.98} scale={BODY} base={palette.fur} tip={palette.tip} />
         <group position={[-0.45, 0.78, -0.05]} rotation={[0, 0, 0.1]}><Horn side={-1} color={palette.horn} /></group>
         <group position={[0.45, 0.78, -0.05]} rotation={[0, 0, -0.1]}><Horn side={1} color={palette.horn} /></group>
         {[-1, 1].map((s) => (
@@ -218,14 +258,8 @@ function Monster({ palette, mood: moodProp, peek, onPoke }: { palette: MonsterPa
         </group>
         <group ref={armR} position={[1.0, -0.6, 0.25]}>
           <mesh material={m.fur} position={[0, -0.3, 0]} castShadow><capsuleGeometry args={[0.2, 0.6, 8, 16]} /></mesh>
-          {/* kitchen knife: dark handle in the fist, steel blade pointing up, blood on the edge */}
-          <group position={[0.08, -0.8, 0.22]} rotation={[0.25, 0.5, -1.0]} scale={1.35}>
-            <mesh material={m.handle} castShadow><boxGeometry args={[0.09, 0.34, 0.12]} /></mesh>
-            <mesh material={m.steel} position={[0, 0.2, 0]}><boxGeometry args={[0.08, 0.05, 0.2]} /></mesh>
-            <mesh material={m.steel} position={[0, 0.58, 0.02]} castShadow><boxGeometry args={[0.025, 0.7, 0.2]} /></mesh>
-            <mesh material={m.steel} position={[0, 0.96, -0.03]} rotation={[0.55, 0, 0]}><boxGeometry args={[0.024, 0.14, 0.14]} /></mesh>
-            <mesh material={m.blood} position={[0.016, 0.7, 0.07]} scale={[0.25, 1, 0.6]}><capsuleGeometry args={[0.04, 0.35, 6, 12]} /></mesh>
-            <mesh material={m.blood} position={[0.016, 0.48, 0.1]}><sphereGeometry args={[0.035, 12, 12]} /></mesh>
+          <group position={[0.05, -0.85, 0.22]} rotation={[0.15, 0.3, -0.9]} scale={1.3}>
+            <Knife blood={m.blood} />
           </group>
           {[-0.07, 0.07].map((cx) => <mesh key={cx} material={m.claw} position={[cx, -0.75, 0.05]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.035, 0.12, 10]} /></mesh>)}
         </group>
@@ -244,6 +278,7 @@ export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek
         <ambientLight intensity={0.55} />
         <directionalLight position={[3, 5, 4]} intensity={1.7} castShadow shadow-mapSize={[1024, 1024]} />
         <pointLight position={[-3, 1, 2]} intensity={6} color="#FF3B30" distance={8} />
+        <directionalLight position={[-2, 4, -5]} intensity={2.2} color={palette.tip} />
         <Monster palette={palette} mood={mood} peek={peek} onPoke={onPoke} />
         <ContactShadows position={[0, 0.01, 0]} opacity={0.45} scale={6} blur={2.6} far={2} />
         <Environment resolution={256}>
