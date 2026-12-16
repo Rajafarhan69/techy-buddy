@@ -19,9 +19,9 @@ import { Reveal } from "@/components/fx/Reveal";
 import s from "./game.module.css";
 
 const TABS: { id: LevelId; icon: string; title: string; url: string }[] = [
-  { id: 1, icon: "⟲", title: "Restore session", url: "loop://restore" },
-  { id: 2, icon: "✉", title: "Inbox", url: "loop://mail" },
-  { id: 3, icon: "✕", title: "Leave this page?", url: "loop://exit" },
+  { id: 1, icon: "restore_page", title: "Restore session", url: "loop://restore" },
+  { id: 2, icon: "mail", title: "Inbox", url: "loop://mail" },
+  { id: 3, icon: "door_open", title: "Leave this page?", url: "loop://exit" },
 ];
 const STORY: Record<LevelId, string> = {
   1: "Your session crashed. Put the tabs back the way you first opened them.",
@@ -237,23 +237,23 @@ export function Game() {
             return (
               <button key={t.id} type="button" role="tab" aria-selected={cur} className={`${s.tab} ${cur ? s.tabOn : ""} ${!open ? s.tabLocked : ""}`}
                 onClick={() => { if (!open) setToast(`Locked: solve Level ${t.id - 1} first.`); else if (!cur) setToast(done ? `Level ${t.id} is already solved.` : ""); }}>
-                <span aria-hidden className={s.tabIcon}>{open ? t.icon : "🔒"}</span>
+                <Icon name={open ? t.icon : "lock"} className={s.tabIcon} />
                 <span className={s.tabTitle}>{t.title}</span>
                 <span className={s.tabState}>{done ? "Solved" : open ? `Level ${t.id}` : "Locked"}</span>
               </button>
             );
           })}
-          <button type="button" className={s.newTab} aria-label="New tab" onClick={() => loop("New tab")}>+</button>
+          <button type="button" className={s.newTab} aria-label="New tab" onClick={() => loop("New tab")}><Icon name="add" /></button>
         </div>
         <div className={s.toolbar}>
           <div className={s.navBtns}>
-            <button type="button" aria-label="Back" onClick={() => loop("Back")}>←</button>
-            <button type="button" aria-label="Forward" onClick={() => loop("Forward")}>→</button>
-            <button type="button" aria-label="Reload" onClick={() => loop("Reload")}>↻</button>
+            <button type="button" aria-label="Back" onClick={() => loop("Back")}><Icon name="arrow_back" /></button>
+            <button type="button" aria-label="Forward" onClick={() => loop("Forward")}><Icon name="arrow_forward" /></button>
+            <button type="button" aria-label="Reload" onClick={() => loop("Reload")}><Icon name="refresh" /></button>
           </div>
-          <div className={s.address}><span aria-hidden>⌂</span> {TABS[level - 1].url}</div>
+          <div className={s.address}><Icon name="lock" className={s.addrIcon} /> {TABS[level - 1].url}</div>
           <div className={`${s.clock} ${urgent}`} role="timer" aria-label={`Time left ${formatClock(left)}`}>
-            <span aria-hidden>⏱</span> {formatClock(left)}{left <= 30_000 && <small> hurry</small>}
+            <Icon name="timer" /> {formatClock(left)}{left <= 30_000 && <small> hurry</small>}
           </div>
           <SoundToggle />
         </div>
@@ -312,7 +312,7 @@ function RunawayClose() {
   return (
     <div className={s.runWrap}>
       <button type="button" className={s.runner} style={{ transform: `translate(${pos.x}px, ${pos.y}px)`, transition: pos.x === 0 ? "transform .9s cubic-bezier(.3,.1,.2,1)" : undefined }}
-        onPointerEnter={(e) => { if (e.pointerType === "mouse") run(); }} onClick={run} aria-describedby="run-line">✕ Close</button>
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") run(); }} onClick={run} aria-describedby="run-line"><Icon name="close" /> Close</button>
       <span id="run-line" className={s.runLine} aria-live="polite">{line}</span>
     </div>
   );
@@ -347,4 +347,9 @@ function WatchEyes() {
       ))}
     </div>
   );
+}
+
+// Google Material Symbols (Apache 2.0), loaded as a font in app/layout.tsx. Decorative: hidden from screen readers.
+function Icon({ name, className }: { name: string; className?: string }) {
+  return <span aria-hidden className={`material-symbols-rounded ${s.icon} ${className ?? ""}`}>{name}</span>;
 }
