@@ -61,3 +61,9 @@ npm run build
 - motion for small animations. Fonts: Satoshi, General Sans, Clash Display (Fontshare), Lilita One (Google Fonts).
 - Built with AI coding agents (Claude Code) working on two branches, with file ownership in `AGENTS.md`.
 - No reused games, images or sound assets. The game's story, puzzles, levels, rules and text were made during the competition.
+
+## Image credits
+Level 1 tab photos are from [Unsplash](https://unsplash.com) under the free Unsplash License:
+[newspapers](https://unsplash.com/photos/R-js25Pv1LQ), [shopping cart](https://unsplash.com/photos/CZtK_E89omo),
+[front door](https://unsplash.com/photos/dJycgkec2p0), [envelope](https://unsplash.com/photos/rKluCY7dPN4).
+Icons: Google Material Symbols (Apache 2.0).
