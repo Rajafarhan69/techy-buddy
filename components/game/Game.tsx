@@ -376,7 +376,7 @@ function useAmbient(level: number) {
       const trem = ctx.createGain(); trem.gain.value = 0.7;
       const lfo = ctx.createOscillator(); lfo.frequency.value = 0.15; const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.3;
       lfo.connect(lfoAmt).connect(trem.gain);
-      for (const [f, t] of [[41.2, "sawtooth"], [43.6, "sawtooth"], [82.4, "triangle"]] as const) { const o = ctx.createOscillator(); o.type = t; o.frequency.value = f; o.connect(filt); o.start(); }
+      for (const [f, t] of [[110, "sawtooth"], [116.5, "sawtooth"], [164.8, "triangle"], [55, "sine"]] as const) { const o = ctx.createOscillator(); o.type = t; o.frequency.value = f; o.connect(filt); o.start(); }
       const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
       const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
@@ -387,10 +387,10 @@ function useAmbient(level: number) {
     };
     const id = window.setInterval(() => {
       if (!amb) return;
-      const t = amb.ctx.currentTime, l = lv.current, vol = isMuted() || document.hidden ? 0 : 0.045 * l;
+      const t = amb.ctx.currentTime, l = lv.current, vol = isMuted() || document.hidden ? 0 : 0.09 * l;
       amb.gain.gain.setTargetAtTime(vol, t, 0.8);
       amb.lfo.frequency.setTargetAtTime(0.12 + l * 0.5, t, 1);
-      amb.filt.frequency.setTargetAtTime(160 + l * 160, t, 1);
+      amb.filt.frequency.setTargetAtTime(380 + l * 320, t, 1);
     }, 300);
     window.addEventListener("pointerdown", boot); window.addEventListener("keydown", boot);
     return () => { window.clearInterval(id); window.removeEventListener("pointerdown", boot); window.removeEventListener("keydown", boot); };
