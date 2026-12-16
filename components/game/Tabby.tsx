@@ -20,7 +20,7 @@ export function Tabby({ mood, say, size = 220, onPoke, peek = false, walk = fals
     <div className={s.tabby}>
       {say && <MonsterLine text={`Lurk: ${say}`} />}
       <div style={{ width: size, height: size * 1.15 }} className={s.tabbyStage}>
-        <Monster3D palette={MONSTER_PALETTES.toxic} mood={attack ? "scare" : MOOD[mood]} peek={peek} walk={walk} onPoke={onPoke}
+        <Monster3D palette={MONSTER_PALETTES.toxic} mood={attack ? "scare" : MOOD[mood]} peek={peek} walk={walk} slash={attack} onPoke={onPoke}
           label="Lurk, a furry green monster holding a knife. Its eyes follow you. Tap it and it roars." style={{ width: "100%", height: "100%" }} />
       </div>
     </div>

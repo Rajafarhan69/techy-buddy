@@ -80,6 +80,7 @@ export function Game() {
   // Entrance (desktop, once per page load): Lurk walks in from the far left, tries to cut the Tune in button, fails, walks back.
   const startBtn = useRef<HTMLButtonElement>(null);
   const lurkBox = useRef<HTMLDivElement>(null);
+  const [hit, setHit] = useState(false);
   const [act, setAct] = useState<"enter" | "attack" | "back" | "done">(() => (introPlayed ? "done" : "enter"));
   useEffect(() => {
     if (introPlayed || g.status !== "intro") return;
@@ -94,18 +95,22 @@ export function Game() {
       const keep = el.style.transform; el.style.transform = "none";
       const r = el.getBoundingClientRect(), b = btn.getBoundingClientRect();
       el.style.transform = keep;
-      const dx = b.left - r.width * 0.15 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height * 0.66);
+      const dx = b.right + r.width * 0.16 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height * 0.66);
       const from = `translate(${-(r.right + 60)}px, ${dy}px)`, at = `translate(${dx}px, ${dy}px)`;
-      const a1 = el.animate([{ transform: from }, { transform: at }], { duration: 2400, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" });
+      const mid = `translate(${(-(r.right + 60) + dx) / 2}px, ${dy - 14}px)`;
+      const a1 = el.animate([{ transform: from }, { transform: mid, offset: 0.5 }, { transform: at }], { duration: 2800, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
       anims.push(a1);
       a1.finished.then(() => {
         if (cancelled) return; setAct("attack");
+        timers.push(window.setTimeout(() => { if (!cancelled) setHit(true); }, 560));
+        timers.push(window.setTimeout(() => { if (!cancelled) setHit(false); }, 1500));
         timers.push(window.setTimeout(() => {
           if (cancelled) return; setAct("back");
-          const a2 = el.animate([{ transform: at }, { transform: "translate(0px, 0px)" }], { duration: 2000, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+          const back = `translate(${dx / 2}px, ${dy / 2 - 14}px)`;
+          const a2 = el.animate([{ transform: at }, { transform: back, offset: 0.5 }, { transform: "translate(0px, 0px)" }], { duration: 2600, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
           anims.push(a2);
           a2.finished.then(() => { if (cancelled) return; anims.forEach((x) => x.cancel()); setAct("done"); setFlash({ mood: "sad", say: "It won't cut. Fine. You press it then." }); }).catch(() => {});
-        }, 1500));
+        }, 1700));
       }).catch(() => {});
     }, 700));
     return () => { cancelled = true; timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); };
@@ -138,8 +143,8 @@ export function Game() {
             </div>
             <p className={s.introLead}>Someone was here before you. Their tabs keep closing and opening on their own. Find what they left behind in <b>five minutes</b>, or the signal takes you too.</p>
             <div className={s.ctaRow}>
-              <Magnetic><button ref={startBtn} type="button" className={`${s.start} ${act === "attack" ? s.hit : ""}`} onClick={onStart} autoFocus>Tune in · 05:00</button></Magnetic>
-              {act === "attack" && <span className={s.clang} aria-hidden>CLANG!</span>}
+              <Magnetic><button ref={startBtn} type="button" className={`${s.start} ${hit ? s.hit : ""}`} onClick={onStart} autoFocus>Tune in · 05:00</button></Magnetic>
+              {hit && <span className={s.clang} aria-hidden>CLANG!</span>}
               <button type="button" className={s.dontPress} onClick={pressIt}>Don&rsquo;t press this</button>
             </div>
             <p className={s.scareLine} aria-live="polite">{SCARE[Math.min(pressed, SCARE.length - 1)]}</p>

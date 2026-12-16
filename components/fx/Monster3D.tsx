@@ -105,7 +105,8 @@ function Knife({ blood }: { blood: THREE.Material }) {
 
 const EYES: [number, number, number][] = [[-0.37, 0.28, 0.3], [0.39, 0.3, 0.34]];
 
-function Monster({ palette, mood: moodProp, peek, walk, onPoke }: { palette: MonsterPalette; mood: MonsterMood; peek: boolean; walk: boolean; onPoke?: () => void }) {
+function Monster({ palette, mood: moodProp, peek, walk, slash, onPoke }: { palette: MonsterPalette; mood: MonsterMood; peek: boolean; walk: boolean; slash: boolean; onPoke?: () => void }) {
+  const walkW = useRef(0), slashAt = useRef(-1);
   const root = useRef<THREE.Group>(null), head = useRef<THREE.Group>(null), lids = useRef<THREE.Group>(null);
   const pupils = useRef<THREE.Group>(null), mouth = useRef<THREE.Mesh>(null), armR = useRef<THREE.Group>(null), armL = useRef<THREE.Group>(null);
   const browL = useRef<THREE.Mesh>(null), browR = useRef<THREE.Mesh>(null);
@@ -140,17 +141,35 @@ function Monster({ palette, mood: moodProp, peek, walk, onPoke }: { palette: Mon
     enter.current = Math.min(1, enter.current + dt * 0.55);
     const e = 1 - Math.pow(1 - enter.current, 3);
     roarT.current = roar ? roarT.current + dt : 0;
+    // walk weight eases in/out so starting and stopping is never a jump
+    walkW.current = d(walkW.current, walk ? 1 : 0, 5, dt);
+    const w = walkW.current, step = t * 6.5;
+    // knife swing timeline (seconds since the swing started)
+    if (slash && slashAt.current < 0) slashAt.current = t;
+    if (!slash) slashAt.current = -1;
+    const st = slashAt.current < 0 ? -1 : t - slashAt.current;
+    const ease = (x: number) => x * x * (3 - 2 * x), seg = (a: number, b: number) => Math.min(1, Math.max(0, (st - a) / (b - a)));
+    // arm angle: rest -> wind up over the head -> fast strike -> bounce back off the button -> settle
+    let armZ = 0.35 + Math.sin(t * 2) * 0.05, lean = 0, shake = 0;
+    if (st >= 0) {
+      const up = ease(seg(0, 0.45)), down = ease(seg(0.45, 0.58)), back = ease(seg(0.58, 0.8)), rest = ease(seg(0.8, 1.5));
+      armZ = THREE.MathUtils.lerp(THREE.MathUtils.lerp(THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.35, 2.7, up), 0.75, down), 1.7, back), 0.5, rest);
+      lean = -0.12 * up + 0.32 * down - 0.42 * back + 0.22 * rest;
+      shake = st > 0.85 ? Math.sin((st - 0.85) * 16) * 0.32 * Math.max(0, 1 - (st - 0.85) / 0.75) : 0;
+    }
     if (root.current) {
       root.current.position.x = peek ? THREE.MathUtils.lerp(3.2, -0.15, e) : 0;
-      root.current.rotation.z = peek ? THREE.MathUtils.lerp(0, 0.16, e) + Math.sin(t * 1.4) * 0.02 : Math.sin(t * 1.2) * 0.015;
-      root.current.position.y = Math.sin(t * 2) * 0.03 + (roar ? Math.sin(roarT.current * 40) * 0.03 : 0) + (walk ? Math.abs(Math.sin(t * 9)) * 0.18 : 0);
-      if (walk) root.current.rotation.z = Math.sin(t * 9) * 0.09;
-      root.current.rotation.y = d(root.current.rotation.y, px * 0.4 - (peek ? 0.2 : 0), 9, dt);
-      root.current.scale.setScalar(d(root.current.scale.x, roar ? 1.08 : 1, 6, dt));
+      const idleZ = peek ? THREE.MathUtils.lerp(0, 0.16, e) + Math.sin(t * 1.4) * 0.02 : Math.sin(t * 1.2) * 0.015;
+      root.current.rotation.z = idleZ * (1 - w) + Math.sin(step) * 0.06 * w;
+      root.current.position.y = Math.sin(t * 2) * 0.03 * (1 - w) + Math.pow(Math.sin(step), 2) * 0.07 * w + (roar && st < 0 ? Math.sin(roarT.current * 40) * 0.03 : 0);
+      // while walking it turns toward where it is going (screen right) and leans in; otherwise it watches the mouse
+      root.current.rotation.y = d(root.current.rotation.y, slash ? -0.55 : w > 0.3 ? 0.55 : px * 0.4 - (peek ? 0.2 : 0), 4, dt);
+      root.current.rotation.x = d(root.current.rotation.x, 0.08 * w + lean, st >= 0 ? 14 : 5, dt);
+      root.current.scale.setScalar(d(root.current.scale.x, roar && st < 0 ? 1.08 : 1, 6, dt));
     }
     if (head.current) {
-      head.current.rotation.x = d(head.current.rotation.x, -py * 0.3 + (mood === "sad" ? 0.2 : 0), 12, dt);
-      head.current.rotation.y = d(head.current.rotation.y, px * 0.35, 12, dt);
+      head.current.rotation.x = d(head.current.rotation.x, -py * 0.3 * (1 - w) + (mood === "sad" ? 0.2 : 0), 8, dt);
+      head.current.rotation.y = d(head.current.rotation.y, px * 0.35 * (1 - w) + shake, 10, dt);
       head.current.scale.y = 1 + Math.sin(t * 2.4) * 0.015;
     }
     if (pupils.current) {
@@ -175,10 +194,14 @@ function Monster({ palette, mood: moodProp, peek, walk, onPoke }: { palette: Mon
     if (browL.current) browL.current.rotation.z = d(browL.current.rotation.z, Math.PI / 2 - browTilt, 8, dt);
     if (browR.current) browR.current.rotation.z = d(browR.current.rotation.z, Math.PI / 2 + browTilt, 8, dt);
     if (armR.current) {
-      armR.current.rotation.z = d(armR.current.rotation.z, mood === "scare" ? 2.2 + Math.sin(t * 14) * 0.35 : 0.35 + Math.sin(t * 2) * 0.05, 9, dt);
-      armR.current.rotation.x = d(armR.current.rotation.x, mood === "scare" ? -0.3 : -0.45, 9, dt);
+      armR.current.rotation.z = d(armR.current.rotation.z, roar && st < 0 ? 2.2 + Math.sin(t * 14) * 0.35 : 0.4 + Math.sin(t * 2) * 0.05 - Math.sin(step) * 0.25 * w, 9, dt);
+      armR.current.rotation.x = d(armR.current.rotation.x, -0.3, 9, dt);
     }
-    if (armL.current) armL.current.rotation.z = d(armL.current.rotation.z, mood === "scare" ? -2.3 + Math.sin(t * 18 + 1) * 0.15 : -0.4, 7, dt);
+    if (armL.current) {
+      const target = st >= 0 ? -armZ : roar ? -2.3 + Math.sin(t * 18 + 1) * 0.15 : -0.35 - Math.sin(t * 2) * 0.05 + Math.sin(step) * 0.25 * w;
+      armL.current.rotation.z = d(armL.current.rotation.z, target, st >= 0 ? 30 : 9, dt);
+      armL.current.rotation.x = d(armL.current.rotation.x, st >= 0 ? -0.2 : -0.45, 9, dt);
+    }
   });
 
   const poke = () => { setRoar(true); onPoke?.(); };
@@ -255,13 +278,14 @@ function Monster({ palette, mood: moodProp, peek, walk, onPoke }: { palette: Mon
         </group>
         <group ref={armL} position={[-1.0, -0.6, 0.25]}>
           <mesh material={m.fur} position={[0, -0.3, 0]} castShadow><capsuleGeometry args={[0.2, 0.6, 8, 16]} /></mesh>
+          <group position={[-0.05, -0.85, 0.22]} rotation={[0.15, -0.3, 0.9]} scale={1.3}>
+            <Knife blood={m.blood} />
+          </group>
           {[-0.07, 0.07].map((cx) => <mesh key={cx} material={m.claw} position={[cx, -0.75, 0.05]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.035, 0.12, 10]} /></mesh>)}
         </group>
         <group ref={armR} position={[1.0, -0.6, 0.25]}>
           <mesh material={m.fur} position={[0, -0.3, 0]} castShadow><capsuleGeometry args={[0.2, 0.6, 8, 16]} /></mesh>
-          <group position={[0.05, -0.85, 0.22]} rotation={[0.15, 0.3, -0.9]} scale={1.3}>
-            <Knife blood={m.blood} />
-          </group>
+
           {[-0.07, 0.07].map((cx) => <mesh key={cx} material={m.claw} position={[cx, -0.75, 0.05]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.035, 0.12, 10]} /></mesh>)}
         </group>
       </group>
@@ -269,9 +293,9 @@ function Monster({ palette, mood: moodProp, peek, walk, onPoke }: { palette: Mon
   );
 }
 
-type Props = { palette?: MonsterPalette; mood?: MonsterMood; peek?: boolean; walk?: boolean; onPoke?: () => void; className?: string; style?: React.CSSProperties; label?: string };
+type Props = { palette?: MonsterPalette; mood?: MonsterMood; peek?: boolean; walk?: boolean; slash?: boolean; onPoke?: () => void; className?: string; style?: React.CSSProperties; label?: string };
 
-export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek = false, walk = false, onPoke, className, style, label = "A furry 3D monster. Tap it and it roars." }: Props) {
+export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek = false, walk = false, slash = false, onPoke, className, style, label = "A furry 3D monster. Tap it and it roars." }: Props) {
   return (
     <div className={className} style={{ width: "100%", height: "100%", touchAction: "pan-y", ...style }} role="img" aria-label={label}>
       <Canvas shadows camera={{ position: [0, 2.0, 10.2], fov: 32 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}
@@ -280,7 +304,7 @@ export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek
         <directionalLight position={[3, 5, 4]} intensity={1.7} castShadow shadow-mapSize={[1024, 1024]} />
         <pointLight position={[-3, 1, 2]} intensity={6} color="#FF3B30" distance={8} />
         <directionalLight position={[-2, 4, -5]} intensity={2.2} color={palette.tip} />
-        <Monster palette={palette} mood={mood} peek={peek} walk={walk} onPoke={onPoke} />
+        <Monster palette={palette} mood={mood} peek={peek} walk={walk} slash={slash} onPoke={onPoke} />
         <ContactShadows position={[0, 0.01, 0]} opacity={0.45} scale={6} blur={2.6} far={2} />
         <Environment resolution={256}>
           <Lightformer intensity={2.2} position={[0, 5, 3]} scale={[8, 3, 1]} />
