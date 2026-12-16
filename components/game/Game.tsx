@@ -128,6 +128,7 @@ export function Game() {
     return () => { cancelled = true; timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.status]);
+  const closer = Math.min(pressed, 4); // each press of "Don't press this" brings Lurk one step closer
   const pressIt = () => { play("static"); setPressed((n) => n + 1); setScared(true); setFlash({ mood: "wow", say: "I heard that." }); setTimeout(() => setScared(false), 160); };
   const poke = () => { pokeI.current = (pokeI.current + 1) % POKES.length; setFlash({ mood: "happy", say: POKES[pokeI.current] }); };
 
@@ -170,7 +171,7 @@ export function Game() {
           </div>
           <div className={s.signal}>
             <WatchEyes />
-            <div ref={lurkBox} className={s.lurk} style={act !== "done" ? { pointerEvents: "none", transform: act === "enter" ? "translateX(-200vw)" : undefined } : undefined}>
+            <div ref={lurkBox} className={s.lurk} style={act !== "done" ? { pointerEvents: "none", transform: act === "enter" ? "translateX(-200vw)" : undefined } : { transform: `translate(${-closer * 46}px, ${closer * 8}px) scale(${1 + closer * 0.07})`, transition: "transform 1.1s cubic-bezier(.3,.1,.2,1)" }}>
               <Tabby mood={tabbyMood} say={act === "done" ? say : undefined} size={360} onPoke={poke} walk={act === "enter" || act === "back"} attack={act === "attack"} />
             </div>
           </div>
@@ -291,14 +292,18 @@ function RunawayClose() {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [line, setLine] = useState("");
   const n = useRef(0);
+  const home = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(home.current), []);
   const run = () => {
     n.current++;
+    clearTimeout(home.current);
+    home.current = window.setTimeout(() => { setPos({ x: 0, y: 0 }); setLine(""); }, 2500);
     setPos({ x: -60 - Math.random() * 220, y: Math.random() * 160 });
     setLine(RUN_LINES[n.current % RUN_LINES.length]);
   };
   return (
     <div className={s.runWrap}>
-      <button type="button" className={s.runner} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
+      <button type="button" className={s.runner} style={{ transform: `translate(${pos.x}px, ${pos.y}px)`, transition: pos.x === 0 ? "transform .9s cubic-bezier(.3,.1,.2,1)" : undefined }}
         onPointerEnter={(e) => { if (e.pointerType === "mouse") run(); }} onClick={run} aria-describedby="run-line">✕ Close</button>
       <span id="run-line" className={s.runLine} aria-live="polite">{line}</span>
     </div>
