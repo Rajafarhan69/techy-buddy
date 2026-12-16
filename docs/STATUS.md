@@ -42,7 +42,8 @@ Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules 
   "Reloads: N" counter. Both 100% wide, max 640px, 220px tall, role="img" + aria-label, motion/react, reduced motion
   = final/static frame. Tried inside the game via a local-only Game.tsx import (not committed): win and timeout at
   700 and 375 px, no sideways scroll. Suggested spot: right under the end title. Reduced-motion path not tried in a browser.
-- In progress: QA pass on the live site (report goes to A through Farhan)
+- Done: QA pass on the live site, keyboard at 1440 + phone emulation at 375 (list sent to A through Farhan).
+- In progress: —
 - Next: whatever A sends
 - Blockers: —
 - Usage: B cannot read its own meter; Farhan checks Settings → Usage on PC 2
