@@ -307,7 +307,6 @@
 /* tighten B's level pages so each level fits without scrolling (desktop) */
 .inGame .viewport > [class*="_page"] { gap: 10px !important; padding: 12px 14px !important; }
 @media (min-width: 1100px) {
-  .inGame .viewport ol[class*="_row"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
 .inGame .levelBar { padding: 6px 16px; }
 .inGame .toolbar { padding: 6px 10px; }
@@ -320,7 +319,6 @@
 .runner .icon { font-size: 18px; vertical-align: -3px; }
 .navBtns button .icon, .newTab .icon { font-size: 22px; vertical-align: middle; }
 @media (min-width: 900px) {
-  .inGame .viewport ol[class*="_row"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
 
 .waitLine { margin: 8px 0 0; min-height: 0; font-family: var(--type); font-size: 15px; color: #C6A8A8; animation: flick 2s infinite; }
@@ -341,3 +339,6 @@
 /* phone: Lurk stays in place (no walk-in, no steps), Close sits below the top bar so mute stays reachable */
 @media (max-width: 899px) { .lurk { transform: none !important; } }
 @media (max-width: 560px) { .runWrap { top: 56px; right: 8px; } .haunt .intro { padding-top: 112px; } }
+
+/* Level 1 history opens in the page (not over the cards), so the cards stay usable */
+.inGame .viewport section[class*="_history"] { position: static !important; width: 100% !important; margin: 0 0 4px; }
