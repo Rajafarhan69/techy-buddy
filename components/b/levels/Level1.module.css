@@ -1,12 +1,13 @@
-.page{position:relative;display:grid;gap:20px;padding:clamp(16px,3vw,32px);color:#fff;font-family:var(--body);background:var(--night);min-height:480px}
+.page{position:relative;container-type:inline-size;display:grid;gap:20px;padding:clamp(16px,3vw,32px);color:#fff;font-family:var(--body);background:var(--night);min-height:480px}
 .toolbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--night2);border:1px solid var(--night-line)}
 .addr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:rgba(255,255,255,.5)}
 .tool{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.75);
   font-size:13px;font-weight:600;transition:background .2s,color .2s}
 .tool:hover:not(:disabled),.toolOn{background:rgba(255,255,255,.08);color:#fff}
 
-.history{position:absolute;z-index:5;top:72px;right:clamp(16px,3vw,32px);width:min(360px,calc(100% - 32px));padding:14px;border-radius:18px;
-  background:var(--night2);border:1px solid rgba(94,230,176,.3);box-shadow:0 24px 60px -20px rgba(0,0,0,.8);animation:pop .2s var(--ease) both}
+/* Solid, clearly different surface so the page never shows through or blends in (A's round 2 note). */
+.history{position:absolute;z-index:20;isolation:isolate;top:72px;right:clamp(16px,3vw,32px);width:min(380px,calc(100% - 32px));padding:14px;border-radius:18px;
+  background:#0E1628;border:1px solid rgba(94,230,176,.55);box-shadow:0 0 0 6px rgba(11,21,18,.65),0 30px 70px -10px rgba(0,0,0,.95);animation:pop .2s var(--ease) both}
 @keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .history header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .history header b{font-size:16px}
@@ -14,7 +15,7 @@
 .close{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:22px}
 .close:hover:not(:disabled){background:rgba(255,255,255,.08)}
 .history ul{list-style:none;margin:0;padding:0;display:grid}
-.history li{display:grid;grid-template-columns:48px 28px 1fr;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--night-line)}
+.history li{display:grid;grid-template-columns:48px 28px 1fr;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid rgba(255,255,255,.1)}
 .history time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--glow);font-size:14px}
 .hName{display:grid;min-width:0}
 .hName b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -40,7 +41,7 @@
 .body{display:flex;gap:12px;align-items:center;min-width:0}
 .fav{flex-shrink:0;display:grid;place-items:center;border-radius:12px;color:var(--night);font-size:20px;font-weight:700;line-height:1}
 .text{display:grid;gap:2px;min-width:0}
-.text b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.text b{font-size:16px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .url{font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sym{font-size:13px;font-weight:700}
 .moves{display:flex;gap:8px}
@@ -56,8 +57,9 @@
 .go:active:not(:disabled){transform:scale(.98)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
 
-@media (max-width:900px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){
+/* Sized by the level's own width (the shell's page area), not the window. 4 columns only when they fit. */
+@container (max-width:1099px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:560px){
   .row{grid-template-columns:1fr;gap:10px}
   .card{grid-template-columns:1fr auto;grid-template-areas:"top top" "body moves";gap:10px}
   .top{grid-area:top}.body{grid-area:body}.moves{grid-area:moves}

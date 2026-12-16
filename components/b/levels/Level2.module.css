@@ -1,5 +1,6 @@
-.page{display:grid;gap:16px;padding:clamp(16px,3vw,32px);color:#fff;font-family:var(--body);background:var(--night);min-height:480px}
-.mail{display:grid;grid-template-columns:170px minmax(0,300px) minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--night2);border:1px solid var(--night-line);min-height:320px}
+.page{container-type:inline-size;display:grid;gap:16px;padding:clamp(16px,3vw,32px);color:#fff;font-family:var(--body);background:var(--night);min-height:480px}
+/* Reading pane gets the most width: folders 150px, list 260px, reader the rest. */
+.mail{display:grid;grid-template-columns:150px 260px minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--night2);border:1px solid var(--night-line);min-height:320px}
 .folders{display:grid;align-content:start;gap:4px;padding:12px;border-right:1px solid var(--night-line)}
 .folder{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.75);
   font-weight:700;font-size:15px;transition:background .2s,color .2s}
@@ -48,8 +49,9 @@
 .go:hover:not(:disabled){box-shadow:0 0 0 4px rgba(94,230,176,.3)}
 .go:active:not(:disabled){transform:scale(.98)}
 
-@media (max-width:900px){.tools{grid-template-columns:1fr}.mail{grid-template-columns:150px minmax(0,1fr)}.reader{grid-column:1/-1;border-top:1px solid var(--night-line)}}
-@media (max-width:640px){
+/* Sized by the level's own width (the shell's page area), not the window. */
+@container (max-width:860px){.tools{grid-template-columns:1fr}.mail{grid-template-columns:150px minmax(0,1fr)}.reader{grid-column:1/-1;border-top:1px solid var(--night-line)}}
+@container (max-width:600px){
   .mail{grid-template-columns:1fr}
   .folders{grid-auto-flow:column;grid-auto-columns:1fr;border-right:0;border-bottom:1px solid var(--night-line);padding:8px}
   .folder{justify-content:center;gap:8px}
