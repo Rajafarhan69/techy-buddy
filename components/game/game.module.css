@@ -263,3 +263,52 @@
 @keyframes hitShake { 0%, 100% { transform: none; } 10%, 90% { transform: translate(-1px, 0); } 20%, 80% { transform: translate(3px, 1px) rotate(1deg); } 30%, 50%, 70% { transform: translate(-5px, 2px) rotate(-1.5deg); } 40%, 60% { transform: translate(5px, -1px) rotate(1.5deg); } }
 @keyframes clang { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1.15); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .hit, .clang { animation: none; } }
+
+/* ---------- inside screens: same horror theme, one screen tall ---------- */
+.page { --night: #0C0404; --gold: #B19D61; }
+.inGame { height: 100dvh; display: flex; flex-direction: column; }
+.inGame .browser { position: relative; z-index: 2; width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #0A0404; border: 1px solid rgba(198,168,168,.18); border-radius: 10px; box-shadow: 0 0 0 6px #160707, 0 40px 100px rgba(0,0,0,.8); backdrop-filter: none; }
+.inGame .chrome { position: relative; background: #0B0303; }
+.inGame .tabstrip { background: #070202; }
+.inGame .tabOn { background: #1D0806; border-color: rgba(224,64,46,.35); }
+.inGame .toolbar { border-bottom-color: rgba(198,168,168,.1); }
+.inGame .address { background: #050202; color: #C6A8A8; font-family: var(--type); }
+.inGame .levelBar { background: rgba(175,31,15,.08); }
+.inGame .levelNum { font-family: var(--type); letter-spacing: .06em; }
+.inGame .levelStory { color: #C6A8A8; }
+.inGame .body { flex: 1; min-height: 0; }
+.inGame .viewport { overflow: auto; scrollbar-width: thin; scrollbar-color: #3A0B07 transparent; }
+.inGame .side { overflow: auto; border-left-color: rgba(198,168,168,.1); background: rgba(5,2,2,.5); }
+.inGame .sideTitle { font-family: var(--type); color: #B19D61; }
+.inGame .frag { border-radius: 8px; }
+.inGame .clock { font-family: var(--type); font-weight: 400; border-radius: 6px; }
+.inGame .hintBtn { border-radius: 4px; }
+.inGame .tabbyStage { max-height: 26vh; }
+.endH2 { position: relative; z-index: 2; height: calc(100dvh - 2 * clamp(10px, 2vw, 28px)); min-height: 0; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; }
+.endH2 .endTitle { font-size: clamp(36px, min(5.6vw, 9vh), 80px); margin-bottom: 14px; }
+.endH2 .scene { margin-bottom: 14px; }
+.endH2 .stats { margin-bottom: 18px; }
+.endH2 .stats dd { font-family: var(--type); font-weight: 400; }
+.endH2 .start { border-radius: 4px; background: #AF1F0F; }
+.endSide { display: grid; justify-items: center; gap: 14px; align-content: center; }
+.endSide .endSteps { margin: 0; gap: 8px; }
+.endSide .endSteps li { font-size: 14px; padding: 9px 12px 9px 46px; border-radius: 8px; }
+.endSide .endSteps li::before { top: 8px; }
+.endSide .endLead { font-size: 16px; text-align: center; }
+.endWin .kicker { color: #B19D61; }
+@media (max-width: 900px) {
+  .inGame { height: auto; display: block; }
+  .inGame .body { min-height: 0; }
+  .inGame .viewport, .inGame .side { overflow: visible; }
+  .endH2 { height: auto; grid-template-columns: 1fr; }
+}
+.inGame .viewport { padding: 6px 10px; }
+.inGame .viewport > * { min-height: 0 !important; }
+/* tighten B's level pages so each level fits without scrolling (desktop) */
+.inGame .viewport > [class*="__page"] { gap: 10px !important; padding: 12px 14px !important; }
+@media (min-width: 1100px) {
+  .inGame .viewport ol[class*="__row"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+.inGame .levelBar { padding: 6px 16px; }
+.inGame .toolbar { padding: 6px 10px; }
+.inGame .tabstrip { padding-top: 6px; }

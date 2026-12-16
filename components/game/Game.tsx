@@ -187,20 +187,15 @@ export function Game() {
     const used = Object.values(g.hints).filter(Boolean).length;
     const wrong = g.wrong[1] + g.wrong[2] + g.wrong[3];
     return (
-      <main className={s.page}>
-        <section className={`${s.end} ${won ? s.endWin : s.endLose}`} aria-live="assertive">
+      <main className={`${s.page} ${s.haunt}`}>
+        <div className={s.scan} aria-hidden />
+        <div className={s.fog} aria-hidden />
+        <div className={s.ghost} aria-hidden>GET OUT</div>
+        <section className={`${s.end} ${s.endH2} ${won ? s.endWin : s.endLose}`} aria-live="assertive">
           <div className={s.endText}>
-            <p className={s.kicker}>{won ? `Escaped with ${formatClock(left)} left` : "00:00 · Time is up"}</p>
+            <p className={s.kicker}>{won ? `SIGNAL RESTORED · Escaped with ${formatClock(left)} left` : "SIGNAL LOST · 00:00 · Time is up"}</p>
             <h1 className={s.endTitle}>{won ? end.title : "The tab reloads forever"}</h1>
             <div className={s.scene}>{won ? <EscapeScene loops={loops} /> : <LoopScene />}</div>
-            {won ? (
-              <ol className={s.endSteps}>
-                {end.lines.map((l, i) => <Reveal key={l} delay={i * 0.15}><li>{l}</li></Reveal>)}
-                {loops > 0 && <Reveal delay={0.5}><li>You tried the fake exits {loops} {loops === 1 ? "time" : "times"} before finding the real one.</li></Reveal>}
-              </ol>
-            ) : (
-              <p className={s.endLead}>The clock hit 00:00 and every puzzle locked. You had {g.fragments.length} of 2 fragments{g.fragments.length ? ` (${g.fragments.map((f) => f.id).join(" + ")})` : ""}. Nothing you type now can open the exit.</p>
-            )}
             <dl className={s.stats}>
               <div><dt>Time used</dt><dd>{formatClock(GAME_MS - left)}</dd></div>
               <div><dt>Wrong tries</dt><dd>{wrong}</dd></div>
@@ -209,7 +204,17 @@ export function Game() {
             </dl>
             <button type="button" className={s.start} onClick={onRestart} autoFocus>Restart · new 05:00</button>
           </div>
-          <Tabby mood={tabbyMood} say={say} size={260} onPoke={poke} />
+          <div className={s.endSide}>
+            <Tabby mood={tabbyMood} say={say} size={230} onPoke={poke} />
+            {won ? (
+              <ol className={s.endSteps}>
+                {end.lines.map((l, i) => <Reveal key={l} delay={i * 0.15}><li>{l}</li></Reveal>)}
+                {loops > 0 && <Reveal delay={0.5}><li>You tried the fake exits {loops} {loops === 1 ? "time" : "times"} before finding the real one.</li></Reveal>}
+              </ol>
+            ) : (
+              <p className={s.endLead}>The clock hit 00:00 and every puzzle locked. You had {g.fragments.length} of 2 fragments{g.fragments.length ? ` (${g.fragments.map((f) => f.id).join(" + ")})` : ""}. Nothing you type now can open the exit.</p>
+            )}
+          </div>
         </section>
       </main>
     );
@@ -220,7 +225,10 @@ export function Game() {
   const props = (id: LevelId): LevelProps => ({ disabled: over, onSubmit: (a) => onSubmit(id, a), onClue, onFakeExit: loop });
   const urgent = left <= 30_000 ? s.clockRed : left <= 60_000 ? s.clockAmber : "";
   return (
-    <main className={s.page}>
+    <main className={`${s.page} ${s.haunt} ${s.inGame}`}>
+        <div className={s.scan} aria-hidden />
+        <div className={s.fog} aria-hidden />
+        <div className={s.ghost} aria-hidden>GET OUT</div>
       <div className={s.browser}>
         <div className={s.chrome}>
         <div className={s.tabstrip} role="tablist" aria-label="Levels">
