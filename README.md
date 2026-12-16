@@ -60,4 +60,4 @@ npm run build
 - three.js, @react-three/fiber, @react-three/drei for the 3D cat (built from simple shapes in code, no model files).
 - motion for small animations. Fonts: Satoshi, General Sans, Clash Display (Fontshare), Lilita One (Google Fonts).
 - Built with AI coding agents (Claude Code) working on two branches, with file ownership in `AGENTS.md`.
-- No reused games, images or sound assets. All puzzles, text and characters were made during the competition.
+- No reused games, images or sound assets. The game's story, puzzles, levels, rules and text were made during the competition.
