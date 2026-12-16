@@ -11,10 +11,11 @@ Before 11:00: build the element library in `docs/ELEMENTS.md` from Farhan's 5 Dr
 - Done: starter kit (Next.js 16, design tokens, glass header, 3D mascot, team docs)
 - Done: Round 0 fx elements on /lab — GlassHelix, Preloader, ScrollWords, BounceTitle, SpinBadge, FlavorSwitch + Can, MascotGuide, Magnetic, TiltCard, Reveal, FloatLayer, Cursor, Marker (checked 1440 + 375)
 - Done: full 3D mascot `Mascot3D` + playground /lab/mascot (re-theme with palette/ears/accessory/mood); Vercel live
+- Done: merged B round 0 into main (tsc + build pass, /lab/b checked 1440 + 375, no console errors)
 - In progress: —
 - Next: —
 - Blockers: —
-- Usage: 5-hour window resets 10:10 PKT
+- Usage: 43% of 5-hour window at 09:58 (resets 10:10), weekly 28%
 
 ## B (PC 2, agent/b-pc2)
 - Owns this round: `components/b/**`, `app/lab/b/**`
