@@ -17,10 +17,14 @@ Before 11:00: build the element library in `docs/ELEMENTS.md` from Farhan's 5 Dr
 
 ## B (PC 2, agent/b-pc2)
 - Owns this round: `components/b/**`, `app/lab/b/**`
-- Done: —
+- Done: Round 0 elements on /lab/b (all in `components/b/`, CSS module next to each): GridHero, IsoFlow, SCurveChart,
+  BookingCard, StatGrid, IconTiles (+ `tileIcons` inline SVG set), LogoMarquee, ThinBigTitle. Shared hook `useInView.ts`
+  (+ `reducedMotion()`), lab layout CSS `lab.module.css`. tsc + build pass; checked 1440 and 375 (no sideways scroll).
+- Notes for A: GridHero play button only renders when `card.href` is set. BookingCard "Reserve" shows a local
+  "held" summary (no network). StatGrid demo uses real numbers about this build; GridHero demo numbers say "Example".
 - In progress: —
-- Next: —
+- Next: waiting for Round 1
 - Blockers: —
-- Usage: —
+- Usage: B cannot read its own meter; Farhan checks Settings → Usage on PC 2
 
 ## Handoff notes (write here if you stop for usage limits)
