@@ -1,0 +1,7 @@
+.box{min-height:0;font-size:15px;line-height:1.5;color:#fff}
+.box:empty{display:none}
+.ok,.no{padding:12px 16px;border-radius:16px;border:1px solid}
+.ok{background:rgba(94,230,176,.12);border-color:rgba(94,230,176,.5)}
+.ok b{color:var(--glow)}
+.no{background:rgba(242,193,78,.1);border-color:rgba(242,193,78,.45)}
+.no b{color:var(--gold)}
