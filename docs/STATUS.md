@@ -39,6 +39,11 @@ Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules 
   - Checked: keyboard, mouse drag, correct + wrong answers, disabled (no enabled control, cards not focusable),
     1440 + 375 (no sideways scroll, all controls ≥44px). Touch drag not tested on a real phone.
   - tsc, npm test (7/7), build pass.
+- Done: Round 2 polish. Both levels now size by their own width (CSS container queries), not the window.
+  Level1: History panel solid #0E1628 + mint border, z-index 20; tab cards 2x2 when the level is under 1100px
+  (4 across only when they fit), titles may wrap to 2 lines. Level2: folders 150px, list 260px, reader takes the
+  rest (530px in the shell at 1440); focus returns to the Reset word field after a wrong try. Checked inside the
+  real game at 1440 and 375 (no sideways scroll); tsc, npm test 7/7, build pass.
 - In progress: —
 - Next: whatever A sends
 - Blockers: —
