@@ -26,6 +26,17 @@ Packages available: `three`, `@react-three/fiber`, `@react-three/drei`, `motion`
 | `Cursor` | all | Custom dot + lagging ring that grows over links/buttons (mouse only) |
 | `Marker` | Parhai Buddy | Highlight / strike / underline that draws itself when visible |
 
+## The 3D mascot (A) — `components/fx/Mascot3D.tsx`, playground `/lab/mascot`
+
+Full real-time 3D vinyl-toy character built from shapes (no model files, nothing to download).
+Alive: breathes, blinks, wags tail, head + body turn toward the mouse anywhere on the page, ears perk and
+it smiles on hover, tap = jump + wave + new mood (`onPoke` callback for speech bubbles).
+Re-theme per project with props, or build a new character on the same rig:
+`palette` (body/belly/accent/inner/dark; presets in `PALETTES`), `ears` fox|cat|dog|bear,
+`accessory` bandana|scarf|glasses|apron|none, `mood` idle|happy|thinking|wow|sad.
+Load it client-only: `dynamic(() => import(...).then(m => m.Mascot3D), { ssr: false })`.
+The old flat SVG `Mascot` stays only as a small icon fallback.
+
 ## B (PC 2) builds in `components/b/**`, demo in `app/lab/b/page.tsx`
 
 | Element | From | What it does |

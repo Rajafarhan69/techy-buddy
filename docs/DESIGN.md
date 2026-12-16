@@ -9,7 +9,7 @@ Base look: Parhai Buddy style. A updates this file once Farhan's reference sites
 - **Shapes:** white cards, 28px corners, `box-shadow: var(--shadow)`; pill buttons (999px radius, 44–52px tall).
   Forest pill = main action, white pill = second action.
 - **Glass:** class `glass` for floating bars (frosted white, blur 22px).
-- **Mascot "Buddy":** `<Mascot mood=… />` from `components/Mascot.tsx`. Moods: idle, happy, thinking,
+- **Mascot:** the full 3D `Mascot3D` (see docs/ELEMENTS.md), re-themed to the project. The small SVG `<Mascot mood=… />` from `components/Mascot.tsx` is only for tiny icons. Moods: idle, happy, thinking,
   worried, love. Map to state: loading → thinking, error → worried, success → love, welcome → happy.
   Use it in empty, loading, error and success states. Never draw a different mascot.
 - **Motion:** soft (rise/pop/float, `var(--ease)`), hover lift on cards, press scale .98 on buttons.

@@ -19,3 +19,10 @@
 .card{padding:28px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
 .card b{font-size:26px;font-weight:900;color:var(--deep)}.card span{color:var(--ink2)}
 @media (max-width:800px){.cards{grid-template-columns:1fr}.kit{padding:56px 20px}}
+.mascotStage{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+.bubble{position:absolute;z-index:2;left:50%;top:28px;transform:translateX(30px);background:#fff;border-radius:20px 20px 20px 6px;padding:11px 16px;font-weight:700;box-shadow:var(--shadow-lift);animation:pop .4s cubic-bezier(.34,1.4,.5,1) both}
+.ctl{display:grid;gap:10px;margin:18px 0 60px}
+.ctlRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ctlRow b{width:90px}
+.ctlRow button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600}
+.ctlRow .ctlOn{background:var(--deep);color:#fff;border-color:var(--deep)}
+@media (max-width:600px){.bubble{left:auto;right:12px;transform:none}}
