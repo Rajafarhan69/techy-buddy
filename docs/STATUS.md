@@ -9,7 +9,8 @@ Before 11:00: build the element library in `docs/ELEMENTS.md` from Farhan's 5 Dr
 
 ## A (Mac, agent/a-farhan)
 - Done: starter kit (Next.js 16, design tokens, glass header, 3D mascot, team docs)
-- In progress: Round 0 — fx elements (GlassHelix, Preloader, ScrollWords, BounceTitle, SpinBadge, FlavorSwitch, MascotGuide, Magnetic)
+- Done: Round 0 fx elements on /lab — GlassHelix, Preloader, ScrollWords, BounceTitle, SpinBadge, FlavorSwitch + Can, MascotGuide, Magnetic (checked 1440 + 375)
+- In progress: —
 - Next: —
 - Blockers: —
 - Usage: 5-hour window resets 10:10 PKT
