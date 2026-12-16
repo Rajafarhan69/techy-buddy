@@ -1,0 +1,6 @@
+.title{margin:0;font-family:var(--f-clean);font-weight:400;font-size:clamp(56px,9vw,128px);line-height:.98;letter-spacing:-.035em;color:var(--ink)}
+.mask{display:block;overflow:hidden;padding-bottom:.06em;overflow-wrap:anywhere}
+.faded{opacity:.45}
+.line{display:block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.on .line{transform:none}
+@media (prefers-reduced-motion:reduce){.line{transform:none;transition:none}}
