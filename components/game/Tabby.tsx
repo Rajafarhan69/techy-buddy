@@ -15,12 +15,12 @@ const Monster3D = dynamic(() => import("@/components/fx/Monster3D").then((m) => 
 type ShellMood = "idle" | "happy" | "thinking" | "wow" | "sad";
 const MOOD: Record<ShellMood, MonsterMood> = { idle: "idle", happy: "happy", thinking: "idle", wow: "wow", sad: "sad" };
 
-export function Tabby({ mood, say, size = 220, onPoke, peek = false }: { mood: ShellMood; say?: string; size?: number; onPoke?: () => void; peek?: boolean }) {
+export function Tabby({ mood, say, size = 220, onPoke, peek = false, walk = false, attack = false }: { mood: ShellMood; say?: string; size?: number; onPoke?: () => void; peek?: boolean; walk?: boolean; attack?: boolean }) {
   return (
     <div className={s.tabby}>
       {say && <MonsterLine text={`Lurk: ${say}`} />}
       <div style={{ width: size, height: size * 1.15 }} className={s.tabbyStage}>
-        <Monster3D palette={MONSTER_PALETTES.toxic} mood={MOOD[mood]} peek={peek} onPoke={onPoke}
+        <Monster3D palette={MONSTER_PALETTES.toxic} mood={attack ? "scare" : MOOD[mood]} peek={peek} walk={walk} onPoke={onPoke}
           label="Lurk, a furry green monster holding a knife. Its eyes follow you. Tap it and it roars." style={{ width: "100%", height: "100%" }} />
       </div>
     </div>

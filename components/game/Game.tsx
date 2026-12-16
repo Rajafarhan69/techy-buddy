@@ -26,6 +26,7 @@ const STORY: Record<LevelId, string> = {
   2: "Fragment A is yours. Now the browser wants a password reset.",
   3: "Two fragments, one door. Close this tab for good.",
 };
+let introPlayed = false;
 const SCARE = ["", "You pressed it.", "It knows you are here now.", "Stop. Pressing. It.", "Lurk is getting closer."];
 const POKES = ["I have lived in this tab longer than I can remember.", "Every exit leads back here. Well, almost every exit.", "Don't look at the knife. Look at the clues.", "Clues hide in ordinary browser things."];
 const CLUE_NAMES: Record<string, string> = { "l1-history": "Browser history", "l2-spam": "Spam folder email", "l3-details": "Dialog details" };
@@ -76,6 +77,40 @@ export function Game() {
   const say = flash?.say ?? (g.status === "intro" ? "Those tabs close by themselves. I didn't touch them." : g.status === "won" ? "You did it! The loop is broken." : g.status === "timeout" ? "The tab reloaded. Again. Want another go?" : STORY[g.level]);
   const [pressed, setPressed] = useState(0);
   const [scared, setScared] = useState(false);
+  // Entrance (desktop, once per page load): Lurk walks in from the far left, tries to cut the Tune in button, fails, walks back.
+  const startBtn = useRef<HTMLButtonElement>(null);
+  const lurkBox = useRef<HTMLDivElement>(null);
+  const [act, setAct] = useState<"enter" | "attack" | "back" | "done">(() => (introPlayed ? "done" : "enter"));
+  useEffect(() => {
+    if (introPlayed || g.status !== "intro") return;
+    let cancelled = false; const timers: number[] = [];
+    const anims: Animation[] = [];
+    // Wait for layout + fonts so the positions are right.
+    timers.push(window.setTimeout(() => {
+      const el = lurkBox.current, btn = startBtn.current;
+      if (cancelled) return;
+      introPlayed = true;
+      if (!el || !btn || window.innerWidth < 900 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setAct("done"); return; }
+      const keep = el.style.transform; el.style.transform = "none";
+      const r = el.getBoundingClientRect(), b = btn.getBoundingClientRect();
+      el.style.transform = keep;
+      const dx = b.left - r.width * 0.15 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height * 0.66);
+      const from = `translate(${-(r.right + 60)}px, ${dy}px)`, at = `translate(${dx}px, ${dy}px)`;
+      const a1 = el.animate([{ transform: from }, { transform: at }], { duration: 2400, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" });
+      anims.push(a1);
+      a1.finished.then(() => {
+        if (cancelled) return; setAct("attack");
+        timers.push(window.setTimeout(() => {
+          if (cancelled) return; setAct("back");
+          const a2 = el.animate([{ transform: at }, { transform: "translate(0px, 0px)" }], { duration: 2000, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+          anims.push(a2);
+          a2.finished.then(() => { if (cancelled) return; anims.forEach((x) => x.cancel()); setAct("done"); setFlash({ mood: "sad", say: "It won't cut. Fine. You press it then." }); }).catch(() => {});
+        }, 1500));
+      }).catch(() => {});
+    }, 700));
+    return () => { cancelled = true; timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.status]);
   const pressIt = () => { setPressed((n) => n + 1); setScared(true); setFlash({ mood: "wow", say: "I heard that." }); setTimeout(() => setScared(false), 160); };
   const poke = () => { pokeI.current = (pokeI.current + 1) % POKES.length; setFlash({ mood: "happy", say: POKES[pokeI.current] }); };
 
@@ -103,7 +138,8 @@ export function Game() {
             </div>
             <p className={s.introLead}>Someone was here before you. Their tabs keep closing and opening on their own. Find what they left behind in <b>five minutes</b>, or the signal takes you too.</p>
             <div className={s.ctaRow}>
-              <Magnetic><button type="button" className={s.start} onClick={onStart} autoFocus>Tune in · 05:00</button></Magnetic>
+              <Magnetic><button ref={startBtn} type="button" className={`${s.start} ${act === "attack" ? s.hit : ""}`} onClick={onStart} autoFocus>Tune in · 05:00</button></Magnetic>
+              {act === "attack" && <span className={s.clang} aria-hidden>CLANG!</span>}
               <button type="button" className={s.dontPress} onClick={pressIt}>Don&rsquo;t press this</button>
             </div>
             <p className={s.scareLine} aria-live="polite">{SCARE[Math.min(pressed, SCARE.length - 1)]}</p>
@@ -116,7 +152,9 @@ export function Game() {
           </div>
           <div className={s.signal}>
             <WatchEyes />
-            <div className={s.lurk}><Tabby mood={tabbyMood} say={say} size={360} onPoke={poke} peek /></div>
+            <div ref={lurkBox} className={s.lurk} style={act !== "done" ? { pointerEvents: "none", transform: act === "enter" ? "translateX(-200vw)" : undefined } : undefined}>
+              <Tabby mood={tabbyMood} say={act === "done" ? say : undefined} size={360} onPoke={poke} walk={act === "enter" || act === "back"} attack={act === "attack"} />
+            </div>
           </div>
         </section>
       </main>

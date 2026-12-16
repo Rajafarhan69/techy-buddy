@@ -105,7 +105,7 @@ function Knife({ blood }: { blood: THREE.Material }) {
 
 const EYES: [number, number, number][] = [[-0.37, 0.28, 0.3], [0.39, 0.3, 0.34]];
 
-function Monster({ palette, mood: moodProp, peek, onPoke }: { palette: MonsterPalette; mood: MonsterMood; peek: boolean; onPoke?: () => void }) {
+function Monster({ palette, mood: moodProp, peek, walk, onPoke }: { palette: MonsterPalette; mood: MonsterMood; peek: boolean; walk: boolean; onPoke?: () => void }) {
   const root = useRef<THREE.Group>(null), head = useRef<THREE.Group>(null), lids = useRef<THREE.Group>(null);
   const pupils = useRef<THREE.Group>(null), mouth = useRef<THREE.Mesh>(null), armR = useRef<THREE.Group>(null), armL = useRef<THREE.Group>(null);
   const browL = useRef<THREE.Mesh>(null), browR = useRef<THREE.Mesh>(null);
@@ -143,7 +143,8 @@ function Monster({ palette, mood: moodProp, peek, onPoke }: { palette: MonsterPa
     if (root.current) {
       root.current.position.x = peek ? THREE.MathUtils.lerp(3.2, -0.15, e) : 0;
       root.current.rotation.z = peek ? THREE.MathUtils.lerp(0, 0.16, e) + Math.sin(t * 1.4) * 0.02 : Math.sin(t * 1.2) * 0.015;
-      root.current.position.y = Math.sin(t * 2) * 0.03 + (roar ? Math.sin(roarT.current * 40) * 0.03 : 0);
+      root.current.position.y = Math.sin(t * 2) * 0.03 + (roar ? Math.sin(roarT.current * 40) * 0.03 : 0) + (walk ? Math.abs(Math.sin(t * 9)) * 0.18 : 0);
+      if (walk) root.current.rotation.z = Math.sin(t * 9) * 0.09;
       root.current.rotation.y = d(root.current.rotation.y, px * 0.4 - (peek ? 0.2 : 0), 9, dt);
       root.current.scale.setScalar(d(root.current.scale.x, roar ? 1.08 : 1, 6, dt));
     }
@@ -268,9 +269,9 @@ function Monster({ palette, mood: moodProp, peek, onPoke }: { palette: MonsterPa
   );
 }
 
-type Props = { palette?: MonsterPalette; mood?: MonsterMood; peek?: boolean; onPoke?: () => void; className?: string; style?: React.CSSProperties; label?: string };
+type Props = { palette?: MonsterPalette; mood?: MonsterMood; peek?: boolean; walk?: boolean; onPoke?: () => void; className?: string; style?: React.CSSProperties; label?: string };
 
-export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek = false, onPoke, className, style, label = "A furry 3D monster. Tap it and it roars." }: Props) {
+export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek = false, walk = false, onPoke, className, style, label = "A furry 3D monster. Tap it and it roars." }: Props) {
   return (
     <div className={className} style={{ width: "100%", height: "100%", touchAction: "pan-y", ...style }} role="img" aria-label={label}>
       <Canvas shadows camera={{ position: [0, 2.0, 10.2], fov: 32 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}
@@ -279,7 +280,7 @@ export function Monster3D({ palette = MONSTER_PALETTES.plum, mood = "idle", peek
         <directionalLight position={[3, 5, 4]} intensity={1.7} castShadow shadow-mapSize={[1024, 1024]} />
         <pointLight position={[-3, 1, 2]} intensity={6} color="#FF3B30" distance={8} />
         <directionalLight position={[-2, 4, -5]} intensity={2.2} color={palette.tip} />
-        <Monster palette={palette} mood={mood} peek={peek} onPoke={onPoke} />
+        <Monster palette={palette} mood={mood} peek={peek} walk={walk} onPoke={onPoke} />
         <ContactShadows position={[0, 0.01, 0]} opacity={0.45} scale={6} blur={2.6} far={2} />
         <Environment resolution={256}>
           <Lightformer intensity={2.2} position={[0, 5, 3]} scale={[8, 3, 1]} />

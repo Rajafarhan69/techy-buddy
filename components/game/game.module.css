@@ -254,3 +254,12 @@
 }
 @media (max-width: 560px) { .miniRules { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .eyePair { animation: none; } .eyePupil { transition: none; } }
+
+/* ---------- entrance: knife hits the Tune in button ---------- */
+.lurk { will-change: transform; }
+.hit { animation: hitShake .12s 8; }
+.ctaRow { position: relative; }
+.clang { position: absolute; left: 40px; top: -38px; font-family: var(--type); font-size: 26px; color: #FBFAFA; text-shadow: 0 0 12px #E0402E, 0 0 30px #AF1F0F; animation: clang 1.4s ease-out forwards; pointer-events: none; }
+@keyframes hitShake { 0%, 100% { transform: none; } 25% { transform: translate(-5px, 2px) rotate(-2deg); } 75% { transform: translate(5px, -2px) rotate(2deg); } }
+@keyframes clang { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1.15); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .hit, .clang { animation: none; } }
