@@ -1,0 +1,24 @@
+.wrap{position:relative;overflow:hidden;border-radius:28px;color:#fff;padding:clamp(32px,5vw,72px) clamp(20px,4vw,56px);
+  background-color:var(--night);background-image:linear-gradient(var(--night-line) 1px,transparent 1px),linear-gradient(90deg,var(--night-line) 1px,transparent 1px);
+  background-size:48px 48px}
+.eyebrow{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--glow)}
+.title{font-family:var(--f-clean);font-weight:500;letter-spacing:-.03em;color:#fff;font-size:clamp(30px,4vw,52px);max-width:18ch}
+.row{--sk:-20deg;list-style:none;margin:44px 0 0;padding:0 30px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:36px}
+.item{position:relative}
+.item:not(:last-child)::after{content:"";position:absolute;top:50%;left:100%;width:36px;height:1px;background:rgba(94,230,176,.45)}
+.card{width:100%;min-height:132px;padding:18px 24px;border-radius:10px;border:1px solid var(--night-line);background:var(--night2);color:#fff;text-align:left;
+  transform:skewX(var(--sk));transition:border-color .3s,box-shadow .3s,background .3s,transform .3s var(--ease)}
+.card:hover{transform:skewX(var(--sk)) translateY(-4px)}
+.card:active{transform:skewX(var(--sk)) scale(.98)}
+.inner{display:grid;gap:10px;transform:skewX(calc(var(--sk) * -1))}
+.inner small{color:var(--glow);font-weight:600;font-size:12px;letter-spacing:.14em}
+.inner b{font-family:var(--f-clean);font-weight:500;font-size:18px;line-height:1.2}
+.on{border-color:var(--glow);background:#14291F;box-shadow:0 0 0 1px var(--glow),0 0 36px rgba(94,230,176,.35)}
+.detail{margin:36px 0 0;max-width:640px;min-height:3.2em;color:rgba(255,255,255,.72);line-height:1.6;font-size:16px}
+.detail b{color:#fff;font-weight:600}
+@media (max-width:760px){
+  .row{--sk:-10deg;grid-template-columns:1fr;gap:18px;padding:0 14px}
+  .item:not(:last-child)::after{top:100%;left:50%;width:1px;height:18px}
+  .card{min-height:84px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:skewX(var(--sk))}}

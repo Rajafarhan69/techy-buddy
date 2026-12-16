@@ -1,0 +1,10 @@
+.grid{--b:var(--night-line);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));border-top:1px solid var(--b);border-left:1px solid var(--b);
+  background:var(--night);color:#fff;border-radius:4px;overflow:hidden}
+.cell{display:grid;gap:10px;align-content:end;min-height:180px;padding:28px;border-right:1px solid var(--b);border-bottom:1px solid var(--b)}
+.cell b{font-family:var(--f-clean);font-weight:500;font-size:clamp(40px,5vw,72px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--glow)}
+.cell>span{font-size:14px;line-height:1.4;color:rgba(255,255,255,.7);max-width:24ch}
+.light{--b:var(--line);background:#fff;color:var(--ink)}
+.light .cell b{color:var(--deep)}
+.light .cell>span{color:var(--ink3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{min-height:140px;padding:20px}}
