@@ -11,6 +11,10 @@
   --shadow-lift:0 2px 4px rgba(20,26,31,.05),0 18px 40px rgba(20,26,31,.10);
   --display:Satoshi,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:Satoshi,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
+  /* Reference font sets: clean (Lodge/ZeBeyond), tech (3D site, uppercase), play (Chillo). */
+  --f-clean:"General Sans",Satoshi,system-ui,sans-serif;--f-tech:"Clash Display",Satoshi,system-ui,sans-serif;--f-play:"Lilita One",Satoshi,system-ui,sans-serif;
+  /* Reference palettes: night = ZeBeyond dark green, navy = 3D site. */
+  --night:#0B1512;--night2:#12201B;--night-line:rgba(143,231,182,.12);--glow:#5EE6B0;--navy:#05070F;--electric:#2F6BFF;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
