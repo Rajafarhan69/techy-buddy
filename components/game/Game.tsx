@@ -8,6 +8,8 @@ import { initialState, start, submit, tick, restart, remainingMs, takeHint, foun
 import { Level1 } from "@/components/b/levels/Level1";
 import { Level2 } from "@/components/b/levels/Level2";
 import { Level3 } from "./Level3";
+import { play } from "@/components/b/sfx";
+import { SoundToggle } from "@/components/b/SoundToggle";
 import { EscapeScene } from "@/components/b/endings/EscapeScene";
 import { LoopScene } from "@/components/b/endings/LoopScene";
 import { Tabby } from "./Tabby";
@@ -55,24 +57,34 @@ export function Game() {
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 2600); return () => clearTimeout(t); }, [flash]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 2400); return () => clearTimeout(t); }, [toast]);
 
-  const onStart = () => { const t = Date.now(); setNow(t); setLoops(0); setG((cur) => start(cur, t)); };
+  const onStart = () => { play("heartbeat"); const t = Date.now(); setNow(t); setLoops(0); setG((cur) => start(cur, t)); };
   const onRestart = () => { setG(restart()); setLoops(0); setFlash(null); setRun((r) => r + 1); setNow(0); };
 
   const onSubmit = useCallback((level: LevelId, answer: string) => {
     const { state, result } = submit(ref.current, level, answer, Date.now());
     ref.current = state;
     setG(state);
+    play(result.ok ? "right" : "wrong");
     setFlash(result.ok ? { mood: "wow", say: result.message } : { mood: "sad", say: "Not quite. Your fragments are safe. Try again." });
     return result;
   }, []);
   // Deferred so a level may call it from anywhere (even inside its own state update).
   const onClue = useCallback((id: string) => queueMicrotask(() => setG((cur) => foundClue(cur, id))), []);
 
-  const loop = (what: string) => { if (g.status !== "playing") return; setLoops((n) => n + 1); setToast(`${what}: every exit leads back to the same page.`); };
+  const loop = (what: string) => { if (g.status !== "playing") return; play("static"); setLoops((n) => n + 1); setToast(`${what}: every exit leads back to the same page.`); };
 
   const left = remainingMs(g, now);
   const playing = g.status === "playing";
   const over = g.status === "timeout" || (playing && left <= 0);
+  // Sounds: a tick each second in the last 30 s, a heartbeat each 2 s in the last minute, then the ending sound once.
+  const secLeft = playing ? Math.ceil(left / 1000) : -1;
+  useEffect(() => {
+    if (secLeft <= 0 || secLeft > 60) return;
+    if (secLeft <= 30) play("tick");
+    if (secLeft % 2 === 0) play("heartbeat");
+  }, [secLeft]);
+  const endSound = g.status === "won" ? "win" : over ? "lose" : "";
+  useEffect(() => { if (endSound) play(endSound as "win" | "lose"); }, [endSound]);
   const tabbyMood: Mood3D = flash?.mood ?? (g.status === "won" ? "happy" : g.status === "timeout" ? "sad" : g.hints[g.level] ? "thinking" : "idle");
   const say = flash?.say ?? (g.status === "intro" ? "Those tabs close by themselves. I didn't touch them." : g.status === "won" ? "You did it! The loop is broken." : g.status === "timeout" ? "The tab reloaded. Again. Want another go?" : STORY[g.level]);
   const [pressed, setPressed] = useState(0);
@@ -102,7 +114,7 @@ export function Game() {
       anims.push(a1);
       a1.finished.then(() => {
         if (cancelled) return; setAct("attack");
-        timers.push(window.setTimeout(() => { if (!cancelled) setHit(true); }, 560));
+        timers.push(window.setTimeout(() => { if (!cancelled) { setHit(true); play("clang"); } }, 560));
         timers.push(window.setTimeout(() => { if (!cancelled) setHit(false); }, 1500));
         timers.push(window.setTimeout(() => {
           if (cancelled) return; setAct("back");
@@ -116,7 +128,7 @@ export function Game() {
     return () => { cancelled = true; timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.status]);
-  const pressIt = () => { setPressed((n) => n + 1); setScared(true); setFlash({ mood: "wow", say: "I heard that." }); setTimeout(() => setScared(false), 160); };
+  const pressIt = () => { play("static"); setPressed((n) => n + 1); setScared(true); setFlash({ mood: "wow", say: "I heard that." }); setTimeout(() => setScared(false), 160); };
   const poke = () => { pokeI.current = (pokeI.current + 1) % POKES.length; setFlash({ mood: "happy", say: POKES[pokeI.current] }); };
 
   // ---------- Intro ----------
@@ -131,6 +143,7 @@ export function Game() {
           <span className={s.recName}>THE LAST TAB <span className={s.rec}>● REC</span></span>
           <span className={s.recMid}>BULCATHON 2026 · Escape the Internet</span>
           <span className={s.recCh}>CH 03 · 05:00</span>
+          <SoundToggle />
         </header>
         <RunawayClose />
         <section className={`${s.intro} ${s.introH2}`}>
@@ -233,6 +246,7 @@ export function Game() {
           <div className={`${s.clock} ${urgent}`} role="timer" aria-label={`Time left ${formatClock(left)}`}>
             <span aria-hidden>⏱</span> {formatClock(left)}{left <= 30_000 && <small> hurry</small>}
           </div>
+          <SoundToggle />
         </div>
         <div className={s.levelBar}>
           <span className={s.levelNum} ref={levelHead} tabIndex={-1}>Level {level} of 3</span>
