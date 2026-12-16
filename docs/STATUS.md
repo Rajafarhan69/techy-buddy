@@ -15,8 +15,10 @@ Our game: "Last Tab" with Tabby the 3D cat. Contract: `docs/CONTRACT.md`. Rules 
 - Done: full 3D mascot `Mascot3D` + playground /lab/mascot (re-theme with palette/ears/accessory/mood); Vercel live
 - Done: merged B round 0 into main (tsc + build pass, /lab/b checked 1440 + 375, no console errors)
 - Done: game contract, puzzle data, engine + 7 rule tests (npm test)
-- In progress: game shell (browser chrome, clock, fragments, hints, endings, Tabby) + Level 3
-- Next: merge B levels, README, solution key
+- Done: game shell (browser chrome, sticky clock, hints, fragments, Tabby, endings) + Level 3; B's Level1/Level2 merged and played through; README
+- Private solution key: outside the repo (A's notes folder), Farhan sends it to judges
+- In progress: polish + B round 2
+- Next: final live check, Farhan records timeout clip, submission
 - Blockers: —
 - Usage: 43% of 5-hour window at 09:58 (resets 10:10), weekly 28%
 

@@ -118,7 +118,9 @@
   .address { order: 3; flex-basis: 100%; }
   .clock { order: 2; margin-left: auto; }
   .levelBar { flex-wrap: wrap; }
-  .levelStory { order: 3; flex-basis: 100%; font-size: 14px; }
+  .levelStory { display: none; }
+  .tabstrip { padding: 6px 6px 0; }
+  .tab { min-height: 40px; }
   .hintBtn { margin-left: auto; }
   .tab { max-width: 180px; padding: 0 10px; }
   .body { min-height: 0; }
