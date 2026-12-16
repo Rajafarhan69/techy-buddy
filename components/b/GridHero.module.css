@@ -1,0 +1,51 @@
+/* --cream comes from the Recruitment reference (A's brief); everything else uses globals.css tokens. */
+.hero{--cream:#F4E9D8;--grid-line:rgba(255,255,255,.25);position:relative;isolation:isolate;overflow:hidden;color:#fff;
+  min-height:min(820px,100vh);display:grid;grid-template-rows:auto 1fr;border-radius:28px;background-size:cover;background-position:center;
+  background-image:linear-gradient(180deg,rgba(11,21,18,.55),rgba(11,21,18,.12) 45%,rgba(11,21,18,.72)),
+    var(--hero-img,radial-gradient(70% 60% at 72% 28%,#2E8A5E 0%,transparent 70%)),
+    radial-gradient(60% 60% at 8% 92%,#1C5A40 0%,transparent 70%);
+  background-color:var(--night)}
+.lines{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-line) 1px,transparent 1px);
+  background-size:25% 100%,100% 33.333%;background-position:-1px -1px}
+
+.top{display:grid;grid-template-columns:3fr 1fr;gap:24px;align-items:end;padding:clamp(80px,9vw,140px) clamp(22px,4vw,56px) 40px}
+.eyebrow{margin:0 0 18px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--aqua)}
+.title{font-family:var(--f-clean);font-weight:500;letter-spacing:-.03em;line-height:.98;color:#fff;font-size:clamp(42px,6.6vw,104px);max-width:14ch;overflow-wrap:anywhere}
+.sub{margin:0 0 22px;color:rgba(255,255,255,.8);line-height:1.55;font-size:16px}
+.cta{display:inline-flex;align-items:center;gap:14px;height:52px;padding:0 22px;border-radius:4px;background:var(--deep);color:#fff;
+  font-family:var(--f-clean);font-weight:600;box-shadow:inset 0 0 0 1px rgba(143,231,182,.35);transition:transform .15s var(--ease),background .2s}
+.cta:hover{color:#fff;background:var(--teal)}
+.cta:active{transform:scale(.98)}
+
+.bottom{display:grid;grid-template-columns:repeat(4,1fr);align-items:end}
+.stat{grid-column:1;background:var(--night);padding:28px 28px 32px;display:grid;gap:8px;min-height:180px;align-content:end}
+.stat b{font-family:var(--f-clean);font-weight:500;font-size:clamp(40px,4vw,64px);letter-spacing:-.03em;line-height:1}
+.stat span{color:rgba(255,255,255,.7);font-size:14px;max-width:24ch;line-height:1.4}
+.people{grid-column:2;padding:28px;display:flex;flex-direction:column;gap:12px}
+.stack{display:flex}
+.stack>*{width:44px;height:44px;border-radius:50%;border:2px solid var(--night);margin-left:-12px;object-fit:cover;
+  display:grid;place-items:center;color:var(--deep);font-weight:700;font-size:13px}
+.stack>:first-child{margin-left:0}
+.people p{margin:0;font-weight:600;font-size:15px}
+.card{grid-column:4;margin:0 clamp(14px,2vw,28px) clamp(14px,2vw,28px) 0;background:var(--cream);color:var(--ink);border-radius:20px;padding:10px;display:grid;gap:10px}
+.cardImg{position:relative;aspect-ratio:16/10;border-radius:14px;background:linear-gradient(135deg,#E9D5B5,#C9AE84);background-size:cover;background-position:center}
+.play{position:absolute;right:12px;bottom:12px;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;
+  transition:transform .2s var(--ease)}
+.play:hover{color:#fff;transform:scale(1.08)}
+.play:active{transform:scale(.98)}
+.card b{display:block;font-family:var(--f-clean);font-weight:600;font-size:17px;padding:0 6px}
+.card span{display:block;color:var(--ink3);font-size:14px;padding:4px 6px 6px}
+
+@media (max-width:900px){
+  .top{grid-template-columns:1fr}
+  .bottom{grid-template-columns:1fr 1fr}
+  .card{grid-column:1/-1;margin:16px}
+  .lines{background-size:50% 100%,100% 25%}
+}
+@media (max-width:560px){
+  .hero{border-radius:20px}
+  .bottom{grid-template-columns:1fr}
+  .people{grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){.cta,.play{transition:none}}
