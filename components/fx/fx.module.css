@@ -75,3 +75,40 @@ a.badge:hover .badgeMid{transform:scale(1.1)}
   .bChar,.flObj,.spin,.canLabel,.gBot,.pre{animation:none!important;transition:none!important}
   .words span{transition:none}
 }
+
+/* TiltCard */
+.tilt{position:relative;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s var(--ease);transform-style:preserve-3d;border-radius:28px;overflow:hidden;will-change:transform}
+.glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.45),transparent 45%);opacity:0;transition:opacity .3s;mix-blend-mode:soft-light}
+.tilt:hover .glare{opacity:1}
+
+/* Reveal */
+.reveal{opacity:0;transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.r_up{transform:translateY(36px)}.r_left{transform:translateX(-48px)}.r_right{transform:translateX(48px)}.r_zoom{transform:scale(.92)}
+.rOn{opacity:1;transform:none}
+
+/* FloatLayer */
+.floatLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.floater{position:absolute;transform:translate(calc(var(--mx,0) * var(--d) * -60px),calc(var(--my,0) * var(--d) * -60px)) rotate(var(--rot));transition:transform .6s var(--ease)}
+.floaterIn{display:block;animation:drift 7s ease-in-out infinite}
+.floater:nth-child(2n) .floaterIn{animation-duration:9s}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(4deg)}}
+
+/* Cursor */
+.noCursor,.noCursor *{cursor:none!important}
+.cDot,.cRing{position:fixed;left:0;top:0;z-index:200;pointer-events:none;border-radius:50%}
+.cDot{width:8px;height:8px;margin:-4px 0 0 -4px}
+.cRing{width:36px;height:36px;margin:-18px 0 0 -18px;border:1.5px solid;transition:width .25s var(--ease),height .25s var(--ease),margin .25s var(--ease),background .25s}
+.cRing.hot{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(143,231,182,.25)}
+
+/* Marker */
+.marker{position:relative;display:inline-block;z-index:0;white-space:nowrap}
+.marker::before{content:"";position:absolute;z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) .2s;background:var(--mc,var(--aqua))}
+.m_mark::before{inset:8% -6px 4% -6px;border-radius:14px}
+.m_underline::before{left:0;right:0;bottom:-2px;height:.14em;border-radius:99px}
+.m_strike::before{left:-4%;right:-4%;top:52%;height:.09em;z-index:1;background:var(--mc,var(--red));border-radius:99px;transform-origin:left;rotate:-3deg}
+.m_strike{color:var(--ink3)}
+.mOn::before{transform:scaleX(1)}
+
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}.floaterIn{animation:none}.marker::before{transition:none;transform:scaleX(1)}.tilt{transition:none}
+}

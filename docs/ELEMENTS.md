@@ -20,6 +20,11 @@ Packages available: `three`, `@react-three/fiber`, `@react-three/drei`, `motion`
 | `FlavorSwitch` | Chillo | Carousel: prev/next swaps the hero object and recolours the whole section |
 | `MascotGuide` | Nixtio | Buddy walks to and points at a tilted "tag" CTA when it scrolls into view |
 | `Magnetic` | all | Wrapper: buttons pull slightly toward the cursor |
+| `TiltCard` | all | 3D hover tilt with a moving light glare |
+| `Reveal` | all | Slides/fades children in once on scroll (`from` up/left/right/zoom, `delay` for stagger) |
+| `FloatLayer` | Chillo | Floating decorations that drift and move with the mouse at different depths |
+| `Cursor` | all | Custom dot + lagging ring that grows over links/buttons (mouse only) |
+| `Marker` | Parhai Buddy | Highlight / strike / underline that draws itself when visible |
 
 ## B (PC 2) builds in `components/b/**`, demo in `app/lab/b/page.tsx`
 
