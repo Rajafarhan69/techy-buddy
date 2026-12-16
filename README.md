@@ -1,5 +1,7 @@
 # The Last Tab: Escape the Internet
 
+**Demo video:** https://www.loom.com/share/c588df82666f4ad39b5f6d1a17d40000
+
 BULCATHON 2026 web-development entry by team **Techy Buddy**.
 
 **Play:** https://techy-buddy.vercel.app (no login, no payment, works on phone and desktop)
