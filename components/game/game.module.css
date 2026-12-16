@@ -1,5 +1,7 @@
 /* Game shell styles (owner A). Dark "Loop Browser": navy + mint glow. */
-.page { min-height: 100dvh; background: radial-gradient(900px 500px at 80% -10%, rgba(76,111,255,.22), transparent 60%), radial-gradient(700px 500px at 0% 110%, rgba(94,230,176,.14), transparent 60%), var(--navy); color: #EAF2EE; font-family: var(--body); padding: clamp(10px, 2vw, 28px); overflow-x: clip; }
+/* Horror theme (A1 Red Cinema + H1/H2/H3): blood red on near-black, Playfair Display headings, Special Elite labels, Inter body. */
+.page { --glow: #E0402E; --navy: #050202; --night-line: rgba(198,168,168,.14); --f-tech: "Playfair Display", Georgia, serif; --body: "Inter", system-ui, sans-serif; --type: "Special Elite", "Courier New", monospace;
+  position: relative; min-height: 100dvh; background: radial-gradient(900px 500px at 80% -10%, rgba(175,31,15,.28), transparent 60%), radial-gradient(700px 500px at 0% 110%, rgba(177,157,97,.08), transparent 60%), var(--navy); color: #EAF2EE; font-family: var(--body); padding: clamp(10px, 2vw, 28px); overflow-x: clip; }
 .page button { font: inherit; cursor: pointer; }
 .page button:disabled { cursor: not-allowed; opacity: .5; }
 .page :focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
@@ -11,8 +13,8 @@
 .introLead, .endLead { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.5; color: #C9D6D0; max-width: 620px; margin: 0 0 22px; }
 .rules, .endSteps { margin: 0 0 28px; padding: 0; list-style: none; display: grid; gap: 10px; max-width: 640px; counter-reset: r; }
 .rules li, .endSteps li { position: relative; padding: 12px 16px 12px 52px; background: rgba(255,255,255,.04); border: 1px solid var(--night-line); border-radius: 16px; line-height: 1.45; color: #D7E2DC; counter-increment: r; }
-.rules li::before, .endSteps li::before { content: counter(r); position: absolute; left: 14px; top: 11px; width: 26px; height: 26px; border-radius: 50%; background: rgba(94,230,176,.16); color: var(--glow); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
-.start { min-height: 56px; padding: 0 32px; border: 0; border-radius: 999px; background: var(--glow); color: #05140E; font-weight: 900; font-size: 19px; box-shadow: 0 0 0 6px rgba(94,230,176,.15), 0 12px 40px rgba(94,230,176,.35); transition: transform .2s var(--ease); }
+.rules li::before, .endSteps li::before { content: counter(r); position: absolute; left: 14px; top: 11px; width: 26px; height: 26px; border-radius: 50%; background: rgba(224,64,46,.16); color: var(--glow); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.start { min-height: 56px; padding: 0 32px; border: 0; border-radius: 999px; background: var(--glow); color: #05140E; font-weight: 900; font-size: 19px; box-shadow: 0 0 0 6px rgba(224,64,46,.15), 0 12px 40px rgba(224,64,46,.35); transition: transform .2s var(--ease); }
 .start:hover { transform: translateY(-2px); }
 .start:active { transform: scale(.98); }
 .endTitle { font-family: var(--f-tech); font-size: clamp(44px, 7vw, 92px); line-height: .95; margin: 0 0 20px; }
@@ -41,19 +43,19 @@
 .tabIcon { width: 22px; text-align: center; }
 .tabTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 .tabState { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.07); white-space: nowrap; }
-.tabOn .tabState { background: rgba(94,230,176,.18); color: var(--glow); }
+.tabOn .tabState { background: rgba(224,64,46,.18); color: var(--glow); }
 .newTab { flex: 0 0 44px; height: 44px; border: 0; background: transparent; color: #AFC0B8; font-size: 22px; border-radius: 12px; }
 .toolbar { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
 .navBtns { display: flex; gap: 4px; }
 .navBtns button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #C9D6D0; font-size: 18px; }
 .navBtns button:hover { background: rgba(255,255,255,.08); }
 .address { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; background: rgba(0,0,0,.35); color: #C9D6D0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; white-space: nowrap; overflow: hidden; }
-.clock { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(94,230,176,.14); color: var(--glow); font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; }
+.clock { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(224,64,46,.14); color: var(--glow); font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; }
 .clock small { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .clockAmber { background: rgba(242,193,78,.16); color: var(--gold); }
 .clockRed { background: rgba(255,107,91,.18); color: #FF8A7A; animation: pulse 1s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255,107,91,.15); } }
-.levelBar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: rgba(94,230,176,.05); }
+.levelBar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: rgba(224,64,46,.05); }
 .levelNum { font-weight: 900; color: var(--glow); white-space: nowrap; }
 .levelStory { flex: 1; color: #C9D6D0; }
 .hintBtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(242,193,78,.5); background: transparent; color: var(--gold); font-weight: 800; }
@@ -63,7 +65,7 @@
 .side { padding: 18px; border-left: 1px solid rgba(255,255,255,.06); display: flex; flex-direction: column; gap: 12px; }
 .sideTitle { margin: 4px 0 0; font-size: 15px; text-transform: uppercase; letter-spacing: .1em; color: #9DB0A7; }
 .frags { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.frag { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: rgba(94,230,176,.1); border: 1px solid rgba(94,230,176,.3); }
+.frag { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: rgba(224,64,46,.1); border: 1px solid rgba(224,64,46,.3); }
 .frag b { font-size: 13px; color: var(--glow); }
 .frag small { color: #9DB0A7; font-size: 12px; }
 .fragVal { font-size: 20px; font-weight: 900; letter-spacing: .04em; color: #fff; }
@@ -147,3 +149,30 @@
   .tabstrip { gap: 4px; }
   .tab { min-height: 44px; }
 }
+
+/* ---------- horror layer ---------- */
+.page h1, .page h2, .page h3, .introTitle, .endTitle { font-style: normal; font-weight: 900; }
+.kicker, .runLine { font-family: var(--type); letter-spacing: .08em; }
+.start { color: #fff; box-shadow: 0 0 0 6px rgba(224,64,46,.18), 0 12px 40px rgba(175,31,15,.5); animation: beat 2.4s infinite; }
+.rules li::before { background: rgba(224,64,46,.18); }
+.haunt { overflow: clip; }
+.haunt > section { position: relative; z-index: 2; }
+.fog { position: absolute; inset: -120px; z-index: 1; pointer-events: none;
+  background: radial-gradient(600px 200px at 20% 85%, rgba(198,168,168,.13), transparent 70%), radial-gradient(700px 220px at 75% 90%, rgba(198,168,168,.1), transparent 70%), radial-gradient(500px 160px at 50% 70%, rgba(175,31,15,.1), transparent 70%);
+  animation: fog 14s ease-in-out infinite alternate; }
+.ghost { position: absolute; left: 0; right: 0; top: 18%; z-index: 0; text-align: center; font-family: var(--f-tech); font-weight: 900; font-size: clamp(110px, 24vw, 360px); letter-spacing: .05em; color: #E0402E; opacity: 0; pointer-events: none; white-space: nowrap; animation: ghost 7s infinite; }
+.glitch { position: relative; display: inline-block; color: #E0402E; animation: flick 4s infinite; }
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; opacity: 0; }
+.glitch::before { color: #B19D61; animation: glitchA 3.2s infinite; }
+.glitch::after { color: #FBFAFA; animation: glitchB 3.2s infinite; }
+.runWrap { position: absolute; top: 18px; right: 22px; z-index: 5; display: grid; justify-items: end; gap: 6px; }
+.runner { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(224,64,46,.6); background: rgba(5,2,2,.7); color: #FBFAFA; font-weight: 800; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.runLine { min-height: 1.2em; color: #C6A8A8; font-size: 14px; }
+@keyframes fog { 0% { transform: translateX(-8%); } 100% { transform: translateX(8%); } }
+@keyframes ghost { 0%, 70%, 100% { opacity: 0; } 80% { opacity: .09; } 86% { opacity: 0; } }
+@keyframes flick { 0%, 100% { opacity: 1; } 8% { opacity: .35; } 9% { opacity: 1; } 52% { opacity: 1; } 53% { opacity: .2; } 55% { opacity: .9; } 56% { opacity: .3; } 58% { opacity: 1; } }
+@keyframes glitchA { 0%, 86%, 100% { transform: none; opacity: 0; } 87% { transform: translate(-6px, 2px); opacity: .8; } 89% { transform: translate(5px, -3px); opacity: .8; } 91% { opacity: 0; } }
+@keyframes glitchB { 0%, 88%, 100% { transform: none; opacity: 0; } 89% { transform: translate(6px, 1px); opacity: .7; } 92% { transform: translate(-4px, 2px); opacity: .7; } 93% { opacity: 0; } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.04); } 24% { transform: scale(1); } 36% { transform: scale(1.03); } }
+@media (max-width: 560px) { .runWrap { top: 8px; right: 8px; } .haunt .intro { padding-top: 60px; } }
+@media (prefers-reduced-motion: reduce) { .fog, .ghost, .glitch, .glitch::before, .glitch::after, .start { animation: none; } .runner { transition: none; } }

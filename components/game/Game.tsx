@@ -11,7 +11,6 @@ import { Level3 } from "./Level3";
 import { EscapeScene } from "@/components/b/endings/EscapeScene";
 import { LoopScene } from "@/components/b/endings/LoopScene";
 import { Tabby } from "./Tabby";
-import { BounceTitle } from "@/components/fx/BounceTitle";
 import { Marker } from "@/components/fx/Marker";
 import { Magnetic } from "@/components/fx/Magnetic";
 import { Reveal } from "@/components/fx/Reveal";
@@ -27,7 +26,7 @@ const STORY: Record<LevelId, string> = {
   2: "Fragment A is yours. Now the browser wants a password reset.",
   3: "Two fragments, one door. Close this tab for good.",
 };
-const POKES = ["I have lived in this tab longer than I can remember.", "Every exit leads back here. Well, almost every exit.", "Purr. You can do this.", "Clues hide in ordinary browser things."];
+const POKES = ["I have lived in this tab longer than I can remember.", "Every exit leads back here. Well, almost every exit.", "Don't look at the knife. Look at the clues.", "Clues hide in ordinary browser things."];
 const CLUE_NAMES: Record<string, string> = { "l1-history": "Browser history", "l2-spam": "Spam folder email", "l3-details": "Dialog details" };
 
 export function Game() {
@@ -73,18 +72,21 @@ export function Game() {
   const playing = g.status === "playing";
   const over = g.status === "timeout" || (playing && left <= 0);
   const tabbyMood: Mood3D = flash?.mood ?? (g.status === "won" ? "happy" : g.status === "timeout" ? "sad" : g.hints[g.level] ? "thinking" : "idle");
-  const say = flash?.say ?? (g.status === "intro" ? "Meow, I'm Tabby. I live in this browser. Let's get you out." : g.status === "won" ? "You did it! The loop is broken." : g.status === "timeout" ? "The tab reloaded. Again. Want another go?" : STORY[g.level]);
+  const say = flash?.say ?? (g.status === "intro" ? "I'm Lurk. I live in this tab. Nobody leaves. Unless you are quick." : g.status === "won" ? "You did it! The loop is broken." : g.status === "timeout" ? "The tab reloaded. Again. Want another go?" : STORY[g.level]);
   const poke = () => { pokeI.current = (pokeI.current + 1) % POKES.length; setFlash({ mood: "happy", say: POKES[pokeI.current] }); };
 
   // ---------- Intro ----------
   if (g.status === "intro") {
     return (
-      <main className={s.page}>
+      <main className={`${s.page} ${s.haunt}`}>
+        <div className={s.fog} aria-hidden />
+        <div className={s.ghost} aria-hidden>GET OUT</div>
+        <RunawayClose />
         <section className={s.intro}>
           <div className={s.introText}>
             <p className={s.kicker}>BULCATHON 2026 · Escape the Internet</p>
-            <BounceTitle text="The Last Tab" className={s.introTitle} />
-            <p className={s.introLead}>The last tab will not close. Every back button, link and exit brings you <Marker kind="mark" color="rgba(94,230,176,.35)">back to the same page</Marker>. You have <b>five minutes</b> to break the loop.</p>
+            <h1 className={s.introTitle}>The Last <span className={s.glitch} data-text="Tab">Tab</span></h1>
+            <p className={s.introLead}>The last tab will not close. Every back button, link and exit brings you <Marker kind="mark" color="rgba(224,64,46,.45)">back to the same page</Marker>. You have <b>five minutes</b> to break the loop.</p>
             <ol className={s.rules}>
               <li><b>Goal:</b> solve 3 linked browser puzzles. Levels 1 and 2 each give you a fragment. Level 3 needs both.</li>
               <li><b>Clues</b> are hidden in ordinary browser things. The <b>Hint</b> button gives a nudge, never the answer.</li>
@@ -93,7 +95,7 @@ export function Game() {
             </ol>
             <Magnetic><button type="button" className={s.start} onClick={onStart} autoFocus>Start · 05:00</button></Magnetic>
           </div>
-          <Tabby mood={tabbyMood} say={say} size={300} onPoke={poke} />
+          <Tabby mood={tabbyMood} say={say} size={320} onPoke={poke} peek />
         </section>
       </main>
     );
@@ -201,5 +203,25 @@ export function Game() {
       </div>
       {toast && <div className={s.toast} role="status">{toast}</div>}
     </main>
+  );
+}
+
+// H3 gag: a close button that runs away from the pointer. It still works for keyboard users (Enter shows the joke).
+const RUN_LINES = ["Nope.", "Too slow.", "There is no exit.", "Try the puzzles.", "Still here."];
+function RunawayClose() {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [line, setLine] = useState("");
+  const n = useRef(0);
+  const run = () => {
+    n.current++;
+    setPos({ x: -60 - Math.random() * 220, y: Math.random() * 160 });
+    setLine(RUN_LINES[n.current % RUN_LINES.length]);
+  };
+  return (
+    <div className={s.runWrap}>
+      <button type="button" className={s.runner} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") run(); }} onClick={run} aria-describedby="run-line">✕ Close</button>
+      <span id="run-line" className={s.runLine} aria-live="polite">{line}</span>
+    </div>
   );
 }
