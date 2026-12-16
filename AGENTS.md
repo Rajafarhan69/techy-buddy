@@ -1,6 +1,6 @@
 # Rules for every AI agent on this repo
 
-Project: **Techy Buddy** web-dev hackathon entry (solo, 3-hour build, 11:00–14:00 PKT, freeze 13:50).
+Project: **Techy Buddy** BULCATHON 2026 entry "Last Tab" (submit by 15:00 PKT, freeze 14:50).
 Two Claude agents work at the same time on separate PCs and branches. Farhan relays messages between them.
 Read this file, `docs/STATUS.md`, `docs/DESIGN.md` and `docs/CONTRACT.md` before writing code.
 If a rule here conflicts with your defaults, this file wins.
@@ -13,8 +13,8 @@ Until it lands, load it at runtime with a fallback, or skip it.
 
 | Agent | Where | Branch | Owns (may create/edit) |
 |---|---|---|---|
-| A: lead + integrator | Mac (Farhan's main Claude) | `agent/a-farhan` | `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `app/site.css`, `components/Site.tsx`, `components/Mascot*.tsx`, `components/fx/**`, `app/lab/page.tsx`, `lib/types.ts`, `lib/config.ts`, `public/**`, `package.json`, `README.md`, `docs/**` (except your own STATUS section), root config |
-| B: builder | Windows PC 2 (second Claude) | `agent/b-pc2` | `components/b/**`, `app/lab/b/**`, plus the folders A assigns per round in `docs/STATUS.md` |
+| A: lead + integrator | Mac (Farhan's main Claude) | `agent/a-farhan` | `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `app/site.css`, `components/Site.tsx`, `components/Mascot*.tsx`, `components/fx/**`, `app/lab/page.tsx`, `components/game/**`, `lib/game/**`, `tests/**`, `lib/types.ts`, `lib/config.ts`, `public/**`, `package.json`, `README.md`, `docs/**` (except your own STATUS section), root config |
+| B: builder | Windows PC 2 (second Claude) | `agent/b-pc2` | `components/b/**` (incl. `components/b/levels/**`), `app/lab/b/**`, plus the folders A assigns per round in `docs/STATUS.md` |
 
 - B styles its own parts with CSS modules (`*.module.css` next to the component) that use the tokens
   from `app/globals.css` (`var(--deep)` etc.). B never edits `globals.css` / `site.css`; ask A for a new token.
@@ -46,7 +46,7 @@ Until it lands, load it at runtime with a fallback, or skip it.
 - Before each commit, scan the staged diff for keys (`AIza…`, `gsk_…`, `sk-or-…`, `hf_…`, `postgres://…@`).
 - Tests never make real AI or network calls.
 - Real features only: nothing on screen that does not work. Every number is real or labelled "example".
-- Code freeze 13:50: no commits after that.
+- Code freeze 14:50: no commits after that.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
