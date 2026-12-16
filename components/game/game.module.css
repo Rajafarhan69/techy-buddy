@@ -322,3 +322,7 @@
 @media (min-width: 900px) {
   .inGame .viewport ol[class*="__row"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
+
+.waitLine { margin: 8px 0 0; min-height: 0; font-family: var(--type); font-size: 15px; color: #C6A8A8; animation: flick 2s infinite; }
+.waitLine:empty { display: none; }
+.introH2 .start:disabled, .dontPress:disabled { opacity: .55; cursor: wait; }

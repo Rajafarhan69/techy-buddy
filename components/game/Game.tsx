@@ -121,10 +121,11 @@ export function Game() {
           const back = `translate(${dx / 2}px, ${dy / 2 - 14}px)`;
           const a2 = el.animate([{ transform: at }, { transform: back, offset: 0.5 }, { transform: "translate(0px, 0px)" }], { duration: 2600, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
           anims.push(a2);
-          a2.finished.then(() => { if (cancelled) return; anims.forEach((x) => x.cancel()); setAct("done"); setFlash({ mood: "sad", say: "It won't cut. Fine. You press it then." }); }).catch(() => {});
+          a2.finished.then(() => { if (cancelled) return; anims.forEach((x) => x.cancel()); setAct("done"); setFlash({ mood: "sad", say: "It won't cut. Fine. You press it then." }); setTimeout(() => startBtn.current?.focus(), 50); }).catch(() => {});
         }, 1700));
       }).catch(() => {});
     }, 700));
+    timers.push(window.setTimeout(() => { if (!cancelled) setAct("done"); }, 14000));
     return () => { cancelled = true; timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.status]);
@@ -157,10 +158,11 @@ export function Game() {
             </div>
             <p className={s.introLead}>Someone was here before you. Their tabs keep closing and opening on their own. Find what they left behind in <b>five minutes</b>, or the signal takes you too.</p>
             <div className={s.ctaRow}>
-              <Magnetic><button ref={startBtn} type="button" className={`${s.start} ${hit ? s.hit : ""}`} onClick={onStart} autoFocus>Tune in · 05:00</button></Magnetic>
+              <Magnetic><button ref={startBtn} type="button" className={`${s.start} ${hit ? s.hit : ""}`} onClick={onStart} disabled={act !== "done"} aria-describedby="wait-line">Tune in · 05:00</button></Magnetic>
               {hit && <span className={s.clang} aria-hidden>CLANG!</span>}
-              <button type="button" className={s.dontPress} onClick={pressIt}>Don&rsquo;t press this</button>
+              <button type="button" className={s.dontPress} onClick={pressIt} disabled={act !== "done"}>Don&rsquo;t press this</button>
             </div>
+            <p id="wait-line" className={s.waitLine} aria-live="polite">{act !== "done" ? "Wait. Something is coming…" : ""}</p>
             <p className={s.scareLine} aria-live="polite">{SCARE[Math.min(pressed, SCARE.length - 1)]}</p>
             <ul className={s.miniRules} aria-label="How to play">
               <li><b>3 linked puzzles.</b> Levels 1 and 2 each give a fragment. Level 3 needs both.</li>
