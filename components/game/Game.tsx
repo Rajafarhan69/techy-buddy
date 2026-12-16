@@ -8,7 +8,7 @@ import { initialState, start, submit, tick, restart, remainingMs, takeHint, foun
 import { Level1 } from "@/components/b/levels/Level1";
 import { Level2 } from "@/components/b/levels/Level2";
 import { Level3 } from "./Level3";
-import { play } from "@/components/b/sfx";
+import { play, isMuted } from "@/components/b/sfx";
 import { SoundToggle } from "@/components/b/SoundToggle";
 import { EscapeScene } from "@/components/b/endings/EscapeScene";
 import { LoopScene } from "@/components/b/endings/LoopScene";
@@ -29,6 +29,7 @@ const STORY: Record<LevelId, string> = {
   3: "Two fragments, one door. Close this tab for good.",
 };
 let introPlayed = false;
+const PRESS_LINES = ["I heard that.", "Do that again. I dare you.", "Every click wakes me up.", "Closer. Closer.", "Now I can see your cursor."];
 const SCARE = ["", "You pressed it.", "It knows you are here now.", "Stop. Pressing. It.", "Lurk is getting closer."];
 const POKES = ["I have lived in this tab longer than I can remember.", "Every exit leads back here. Well, almost every exit.", "Don't look at the knife. Look at the clues.", "Clues hide in ordinary browser things."];
 const CLUE_NAMES: Record<string, string> = { "l1-history": "Browser history", "l2-spam": "Spam folder email", "l3-details": "Dialog details" };
@@ -78,6 +79,7 @@ export function Game() {
   const over = g.status === "timeout" || (playing && left <= 0);
   // Sounds: a tick each second in the last 30 s, a heartbeat each 2 s in the last minute, then the ending sound once.
   const secLeft = playing ? Math.ceil(left / 1000) : -1;
+  useAmbient(g.status === "intro" ? 0.5 : playing ? (secLeft > 60 ? 0.75 : secLeft > 30 ? 1.1 : 1.5) : 0.25);
   useEffect(() => {
     if (secLeft <= 0 || secLeft > 60) return;
     if (secLeft <= 30) play("tick");
@@ -126,11 +128,13 @@ export function Game() {
       }).catch(() => {});
     }, 700));
     timers.push(window.setTimeout(() => { if (!cancelled) setAct("done"); }, 14000));
-    return () => { cancelled = true; timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); };
+    const onResize = () => { if (window.innerWidth < 900) { anims.forEach((x) => x.cancel()); setHit(false); setAct("done"); } };
+    window.addEventListener("resize", onResize);
+    return () => { cancelled = true; window.removeEventListener("resize", onResize); timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.status]);
   const closer = Math.min(pressed, 4); // each press of "Don't press this" brings Lurk one step closer
-  const pressIt = () => { play("static"); setPressed((n) => n + 1); setScared(true); setFlash({ mood: "wow", say: "I heard that." }); setTimeout(() => setScared(false), 160); };
+  const pressIt = () => { play("static"); setPressed((n) => n + 1); setScared(true); setFlash({ mood: "wow", say: PRESS_LINES[Math.min(pressed, PRESS_LINES.length - 1)] }); setTimeout(() => setScared(false), 160); };
   const poke = () => { pokeI.current = (pokeI.current + 1) % POKES.length; setFlash({ mood: "happy", say: POKES[pokeI.current] }); };
 
   // ---------- Intro ----------
@@ -354,4 +358,41 @@ function WatchEyes() {
 // Google Material Symbols (Apache 2.0), loaded as a font in app/layout.tsx. Decorative: hidden from screen readers.
 function Icon({ name, className }: { name: string; className?: string }) {
   return <span aria-hidden className={`material-symbols-rounded ${s.icon} ${className ?? ""}`}>{name}</span>;
+}
+
+// Low horror drone under the whole game. Browsers only allow sound after the first tap or key press,
+// so it starts then. Level: 0.5 intro, 0.75 playing, louder and faster pulse under 60 s and 30 s, soft on the end screen.
+let amb: { ctx: AudioContext; gain: GainNode; lfo: OscillatorNode; filt: BiquadFilterNode } | null = null;
+function useAmbient(level: number) {
+  const lv = useRef(level);
+  useEffect(() => { lv.current = level; }, [level]);
+  useEffect(() => {
+    const boot = () => {
+      if (amb) { void amb.ctx.resume(); return; }
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC(); const gain = ctx.createGain(); gain.gain.value = 0;
+      const filt = ctx.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 220;
+      const trem = ctx.createGain(); trem.gain.value = 0.7;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.15; const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.3;
+      lfo.connect(lfoAmt).connect(trem.gain);
+      for (const [f, t] of [[41.2, "sawtooth"], [43.6, "sawtooth"], [82.4, "triangle"]] as const) { const o = ctx.createOscillator(); o.type = t; o.frequency.value = f; o.connect(filt); o.start(); }
+      const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+      const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+      const nf = ctx.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 500; nf.Q.value = 0.8;
+      noise.connect(nf).connect(filt); noise.start(); lfo.start();
+      filt.connect(trem).connect(gain).connect(ctx.destination);
+      amb = { ctx, gain, lfo, filt };
+    };
+    const id = window.setInterval(() => {
+      if (!amb) return;
+      const t = amb.ctx.currentTime, l = lv.current, vol = isMuted() || document.hidden ? 0 : 0.045 * l;
+      amb.gain.gain.setTargetAtTime(vol, t, 0.8);
+      amb.lfo.frequency.setTargetAtTime(0.12 + l * 0.5, t, 1);
+      amb.filt.frequency.setTargetAtTime(160 + l * 160, t, 1);
+    }, 300);
+    window.addEventListener("pointerdown", boot); window.addEventListener("keydown", boot);
+    return () => { window.clearInterval(id); window.removeEventListener("pointerdown", boot); window.removeEventListener("keydown", boot); };
+  }, []);
 }

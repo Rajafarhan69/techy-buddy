@@ -337,3 +337,7 @@
 .inGame .viewport [class*="__fav"][style*="127, 178, 255"] { background-image: url(/tabs/cart.jpg) !important; }
 .inGame .viewport [class*="__fav"][style*="242, 193, 78"] { background-image: url(/tabs/home.jpg) !important; }
 .inGame .viewport [class*="__fav"][style*="94, 230, 176"] { background-image: url(/tabs/mail.jpg) !important; }
+
+/* phone: Lurk stays in place (no walk-in, no steps), Close sits below the top bar so mute stays reachable */
+@media (max-width: 899px) { .lurk { transform: none !important; } }
+@media (max-width: 560px) { .runWrap { top: 56px; right: 8px; } .haunt .intro { padding-top: 112px; } }
